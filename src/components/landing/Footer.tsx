@@ -13,7 +13,7 @@ const COLUMNS = [
     { to: "/dashboard", label: "My orders" },
   ] },
   { title: "MakersFlow", links: [
-    { to: "/contact", label: "About us" },
+    { to: "/about", label: "About us" },
     { to: "/contact", label: "Contact" },
     { to: "/contact", label: "Book the Lab on Wheels" },
   ] },

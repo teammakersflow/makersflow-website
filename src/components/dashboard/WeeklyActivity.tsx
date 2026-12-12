@@ -31,7 +31,7 @@ function GoalRing({ pct }: { pct: number }) {
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke="var(--color-primary)"
+          stroke="#51E4DE"
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -60,13 +60,13 @@ export function WeeklyActivity({ data }: { data: WeeklyPoint[] }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.1 }}
-      className="overflow-hidden rounded-2xl border border-border bg-card p-5"
+      className="h-full overflow-hidden rounded-[20px] border-2 border-line bg-card p-5"
     >
       {/* Header */}
       <div className="mb-1 flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-foreground">Weekly Activity</h2>
-          <p className="text-xs text-muted-foreground">Lessons watched in the last 7 days</p>
+          <h2 className="font-display text-2xl font-semibold text-foreground">Weekly activity</h2>
+          <p className="text-sm text-slate">Lessons watched in the last 7 days</p>
         </div>
         <GoalRing pct={goalPct} />
       </div>
@@ -74,15 +74,15 @@ export function WeeklyActivity({ data }: { data: WeeklyPoint[] }) {
       {/* Mini stats row */}
       <div className="mb-4 mt-3 flex gap-3">
         {[
-          { label: "This week", value: total, color: "text-primary" },
-          { label: "Today", value: todayCount, color: "text-accent" },
-          { label: `Goal: ${GOAL}`, value: null, color: "text-muted-foreground" },
+          { label: "This week", value: total, color: "text-foreground" },
+          { label: "Today", value: todayCount, color: "text-teal" },
+          { label: `Goal: ${GOAL}`, value: null, color: "text-slate" },
         ].map((s) => (
-          <div key={s.label} className="flex-1 rounded-xl bg-secondary/50 px-3 py-2 text-center">
+          <div key={s.label} className="flex-1 rounded-xl bg-cloud px-3 py-2.5 text-center">
             {s.value !== null && (
               <p className={`font-display text-xl font-bold tabular-nums ${s.color}`}>{s.value}</p>
             )}
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{s.label}</p>
+            <p className="text-xs font-medium text-slate">{s.label}</p>
           </div>
         ))}
       </div>
@@ -93,12 +93,12 @@ export function WeeklyActivity({ data }: { data: WeeklyPoint[] }) {
           <BarChart data={data} margin={{ top: 4, right: 2, left: -28, bottom: 0 }}>
             <defs>
               <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#6C63FF" stopOpacity={0.95} />
-                <stop offset="100%" stopColor="#FF6B35" stopOpacity={0.85} />
+                <stop offset="0%" stopColor="#51E4DE" stopOpacity={1} />
+                <stop offset="100%" stopColor="#51E4DE" stopOpacity={0.85} />
               </linearGradient>
               <linearGradient id="todayGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FF6B35" stopOpacity={1} />
-                <stop offset="100%" stopColor="#FF8C5A" stopOpacity={0.9} />
+                <stop offset="0%" stopColor="#FF6B2C" stopOpacity={1} />
+                <stop offset="100%" stopColor="#FF6B2C" stopOpacity={0.9} />
               </linearGradient>
             </defs>
             <CartesianGrid stroke="var(--color-border)" vertical={false} strokeDasharray="3 3" />
@@ -123,10 +123,8 @@ export function WeeklyActivity({ data }: { data: WeeklyPoint[] }) {
                 const count = Number(item.count ?? 0);
                 return (
                   <div className="rounded-xl border border-border bg-card p-3 shadow-xl backdrop-blur-md">
-                    <p className="font-display text-xs font-bold text-foreground">
-                      {item.day}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-primary">
+                    <p className="font-display text-xs font-bold text-foreground">{item.day}</p>
+                    <p className="mt-1 text-xs font-semibold text-teal">
                       {count} {count === 1 ? "lesson" : "lessons"} watched
                     </p>
                   </div>
@@ -158,9 +156,9 @@ export function WeeklyActivity({ data }: { data: WeeklyPoint[] }) {
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
-        <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Today
-        <span className="ml-2 h-2.5 w-2.5 rounded-sm bg-primary/70" /> Other days
+      <div className="mt-2 flex items-center gap-2 text-xs text-slate">
+        <span className="h-2.5 w-2.5 rounded-sm bg-orange" /> Today
+        <span className="ml-2 h-2.5 w-2.5 rounded-sm bg-turquoise" /> Other days
       </div>
     </motion.section>
   );

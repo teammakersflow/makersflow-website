@@ -10,7 +10,7 @@ const NAV = [
   { to: "/explore", label: "Courses" },
   { to: "/store", label: "Kits" },
   { to: "/community", label: "Community" },
-  { to: "/contact", label: "About Us" },
+  { to: "/about", label: "About Us" },
 ] as const;
 
 /** Theme switch. Developer B owns dark mode; swap this for the shared hook when it lands. */

@@ -306,6 +306,80 @@ export function CartTotalsCard({
   );
 }
 
+// ─── Compact summary beside the address and payment steps ──────────────────
+
+export function OrderMiniSummary({
+  items,
+  totals,
+  needsDelivery,
+  deliveryPending,
+  onEdit,
+}: {
+  items: CartItem[];
+  totals: Totals;
+  needsDelivery: boolean;
+  deliveryPending?: boolean;
+  onEdit?: () => void;
+}) {
+  return (
+    <section
+      aria-label="Your order"
+      className="flex flex-col gap-4 rounded-[24px] border-2 border-navy bg-card p-6 shadow-sticker-lg dark:border-line"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-semibold text-foreground">Your order</h2>
+        {onEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="focus-ring min-h-9 text-sm font-semibold text-teal hover:underline"
+          >
+            Edit cart
+          </button>
+        )}
+      </div>
+      <ul className="flex flex-col gap-3">
+        {items.map((item) => (
+          <li key={item.id} className="flex items-center gap-3">
+            <span
+              className={cn(
+                "grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl",
+                item.is_course ? "bg-ice" : "bg-mint",
+              )}
+            >
+              {item.thumbnail_url ? (
+                <img src={item.thumbnail_url} alt="" className="h-full w-full object-cover" />
+              ) : item.is_course ? (
+                <GraduationCap className="h-6 w-6 text-ice-ink" aria-hidden />
+              ) : (
+                <Cpu className="h-6 w-6 text-mint-ink" aria-hidden />
+              )}
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-foreground">
+              <span className="line-clamp-2">{item.title}</span>
+              {!item.is_course && <span className="text-sm text-slate">× {item.qty}</span>}
+            </span>
+            <b className="font-display text-base font-semibold">
+              {formatPrice(item.price * item.qty)}
+            </b>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-baseline justify-between border-t-2 border-dashed border-line pt-4">
+        <span className="font-display text-lg font-semibold text-foreground">
+          {needsDelivery && deliveryPending ? "Total before delivery" : "Total"}
+        </span>
+        <span className="font-display text-3xl font-bold text-foreground">
+          {formatPrice(totals.total)}
+        </span>
+      </div>
+      <p className="-mt-2 text-[13px] text-slate">
+        Includes GST{needsDelivery && !deliveryPending ? " and delivery" : ""}.
+      </p>
+    </section>
+  );
+}
+
 // ─── Both together (previous API) ───────────────────────────────────────────
 
 export function OrderSummaryCard(

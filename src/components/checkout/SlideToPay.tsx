@@ -87,17 +87,15 @@ export function SlideToPay({
       <div
         ref={trackRef}
         className={cn(
-          "relative flex h-16 w-full select-none items-center overflow-hidden rounded-full p-1 transition-opacity",
-          locked
-            ? "bg-secondary opacity-70"
-            : "bg-gradient-to-r from-primary via-primary to-accent",
+          "relative flex h-[64px] w-full select-none items-center overflow-hidden rounded-full border-2 p-1 transition-opacity",
+          locked ? "border-line bg-cloud" : "border-navy bg-orange shadow-btn",
         )}
       >
         {/* Label sits under the handle and fades as the handle covers it */}
         <span
           className={cn(
-            "pointer-events-none absolute inset-0 grid place-items-center px-20 text-center text-base font-bold",
-            locked ? "text-muted-foreground" : "text-primary-foreground",
+            "pointer-events-none absolute inset-0 grid place-items-center px-20 text-center font-display text-lg font-semibold",
+            locked ? "text-slate" : "text-navy",
           )}
           style={{ opacity: dragging ? 0.45 : 1 }}
         >
@@ -126,25 +124,26 @@ export function SlideToPay({
                 : `Pay ${formatPrice(amount)}. Slide right, or press Enter.`
           }
           className={cn(
-            "relative grid h-14 w-14 shrink-0 touch-none place-items-center rounded-full bg-card shadow-lg outline-none",
-            "focus-visible:ring-4 focus-visible:ring-primary-foreground/50",
+            "relative grid h-[52px] w-[52px] shrink-0 touch-none place-items-center rounded-full border-2 border-navy bg-card outline-none",
+            "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal",
             locked ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
             !dragging && "transition-transform duration-300 ease-out",
           )}
           style={{ transform: `translateX(${offset}px)` }}
         >
           {loading ? (
-            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <Loader2 className="h-6 w-6 animate-spin text-navy" />
           ) : (
             <ChevronRight
-              className={cn("h-6 w-6 transition-colors", armed ? "text-accent" : "text-primary")}
+              className={cn("h-6 w-6 transition-colors", armed ? "text-teal" : "text-navy")}
             />
           )}
         </button>
       </div>
 
-      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        <Lock className="h-3 w-3" /> Secured by Razorpay · 100% Safe
+      <p className="flex items-center justify-center gap-1.5 text-[13px] text-slate">
+        <Lock className="h-3.5 w-3.5" aria-hidden /> Secure payment with Razorpay. You can also
+        press Enter.
       </p>
     </div>
   );

@@ -68,35 +68,35 @@ export function AddressBook({
   return (
     <section id="checkout-address" className="scroll-mt-24">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold text-foreground">
+        <h2 className="font-display text-2xl font-semibold text-foreground">
           {needsDelivery ? "Shipping address" : "Billing details"}
         </h2>
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
+          className="focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-navy bg-card px-4 font-display text-sm font-semibold text-foreground hover:bg-cloud dark:border-line"
         >
           <Plus className="h-4 w-4" /> Add new
         </button>
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 rounded-[20px] border-2 border-line bg-card px-5 py-6 text-[15px] text-slate">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading your addresses…
         </div>
       ) : addresses.length === 0 ? (
         <button
           type="button"
           onClick={openNew}
-          className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-4 py-8 text-center transition hover:border-primary hover:bg-primary/5"
+          className="focus-ring flex w-full flex-col items-center gap-2 rounded-[20px] border-2 border-dashed border-line bg-card px-5 py-10 text-center transition-colors hover:border-teal hover:bg-mint/50"
         >
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-secondary">
-            <MapPin className="h-5 w-5 text-muted-foreground" />
+          <span className="grid h-12 w-12 place-items-center rounded-xl bg-mint">
+            <MapPin className="h-6 w-6 text-mint-ink" />
           </span>
-          <span className="font-semibold text-foreground">Add a delivery address</span>
-          <span className="text-sm text-muted-foreground">
-            We'll price delivery from your PIN code.
+          <span className="font-display text-lg font-semibold text-foreground">
+            Add a delivery address
           </span>
+          <span className="text-sm text-slate">We'll price delivery from your PIN code.</span>
         </button>
       ) : (
         <ul className="space-y-3">
@@ -106,10 +106,10 @@ export function AddressBook({
               <li key={address.id}>
                 <div
                   className={cn(
-                    "rounded-2xl border p-4 transition-colors",
+                    "rounded-[20px] border-2 p-5 transition-colors",
                     selected
-                      ? "border-primary bg-primary/8 dark:bg-primary/12"
-                      : "border-border bg-card hover:border-primary/50",
+                      ? "border-navy bg-mint/60 dark:border-turquoise dark:bg-mint/10"
+                      : "border-line bg-card hover:border-slate",
                   )}
                 >
                   <div className="flex items-start gap-3">
@@ -119,11 +119,11 @@ export function AddressBook({
                       aria-checked={selected}
                       onClick={() => onSelect(address.id)}
                       className={cn(
-                        "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors",
-                        selected ? "border-primary bg-primary" : "border-muted-foreground/50",
+                        "focus-ring mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors",
+                        selected ? "border-teal bg-teal" : "border-slate bg-card",
                       )}
                     >
-                      {selected && <Check className="h-3 w-3 text-primary-foreground" />}
+                      {selected && <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />}
                     </button>
 
                     <button
@@ -132,17 +132,17 @@ export function AddressBook({
                       className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-foreground">
+                        <span className="font-display text-lg font-semibold text-foreground">
                           {address.full_name || "Unnamed"}
                         </span>
                         {address.is_default && (
-                          <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                          <span className="rounded-full bg-mint px-2.5 py-1 text-xs font-semibold leading-none text-mint-ink">
                             Default
                           </span>
                         )}
                       </div>
                       {formatAddressLines(address).map((line) => (
-                        <p key={line} className="mt-0.5 text-sm text-muted-foreground">
+                        <p key={line} className="mt-0.5 text-[15px] text-slate">
                           {line}
                         </p>
                       ))}
@@ -156,7 +156,7 @@ export function AddressBook({
                         type="button"
                         onClick={() => openEdit(address)}
                         aria-label={`Edit address for ${address.full_name}`}
-                        className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                        className="focus-ring grid h-11 w-11 place-items-center rounded-full text-slate transition hover:bg-cloud hover:text-foreground"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -164,7 +164,7 @@ export function AddressBook({
                         type="button"
                         onClick={() => onDelete(address.id)}
                         aria-label={`Delete address for ${address.full_name}`}
-                        className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                        className="focus-ring grid h-11 w-11 place-items-center rounded-full text-slate transition hover:bg-peach hover:text-peach-ink"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -196,7 +196,7 @@ export function AddressBook({
 function CourierLine({ quote, loading }: { quote: ShippingQuote | null; loading: boolean }) {
   if (loading) {
     return (
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-sm text-muted-foreground">
+      <div className="mt-3 flex items-center gap-2 rounded-xl bg-cloud px-3 py-2.5 text-sm text-slate">
         <Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking delivery for this PIN code…
       </div>
     );
@@ -214,10 +214,8 @@ function CourierLine({ quote, loading }: { quote: ShippingQuote | null; loading:
   return (
     <div
       className={cn(
-        "mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium",
-        isLive
-          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-          : "bg-secondary text-muted-foreground",
+        "mt-3 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold",
+        isLive ? "bg-sprout text-sprout-ink" : "bg-cloud text-slate",
       )}
     >
       {isLive ? (
@@ -305,17 +303,17 @@ function AddressFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="flex max-h-[88vh] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border-border bg-card p-0">
-        <DialogHeader className="border-b border-border px-5 py-4 text-left">
-          <DialogTitle className="font-display text-lg font-bold text-foreground">
+      <DialogContent className="flex max-h-[88vh] max-w-lg flex-col gap-0 overflow-hidden rounded-[24px] border-2 border-navy bg-card p-0 shadow-sticker-lg sm:rounded-[24px] dark:border-line">
+        <DialogHeader className="border-b-2 border-line px-6 py-5 text-left">
+          <DialogTitle className="font-display text-2xl font-semibold text-foreground">
             {editing ? "Edit address" : "Add a new address"}
           </DialogTitle>
-          <DialogDescription className="text-sm text-muted-foreground">
+          <DialogDescription className="text-sm text-slate">
             We deliver across India. Delivery is priced from the PIN code.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 gap-4 overflow-y-auto px-5 py-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 overflow-y-auto px-6 py-5 sm:grid-cols-2">
           <TextField
             label="Full name"
             value={form.full_name}
@@ -327,7 +325,7 @@ function AddressFormDialog({
           <div>
             <FieldLabel required>Mobile number</FieldLabel>
             <div className="flex">
-              <span className="flex select-none items-center rounded-l-xl border border-r-0 border-border bg-secondary px-3 text-sm font-medium text-muted-foreground">
+              <span className="flex select-none items-center rounded-l-xl border-2 border-r-0 border-line bg-cloud px-3 text-sm font-semibold text-slate">
                 +91
               </span>
               <input
@@ -337,7 +335,7 @@ function AddressFormDialog({
                 value={phoneDigits(form.phone)}
                 onChange={(e) => set("phone")(e.target.value.replace(/\D/g, "").slice(0, 10))}
                 placeholder="10-digit number"
-                className="h-11 flex-1 rounded-r-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                className="min-h-12 min-w-0 flex-1 rounded-r-xl border-2 border-line bg-card px-4 text-base text-foreground placeholder:text-slate input-ring"
               />
             </div>
           </div>
@@ -401,23 +399,23 @@ function AddressFormDialog({
               type="checkbox"
               checked={makeDefault}
               onChange={(e) => setMakeDefault(e.target.checked)}
-              className="h-4 w-4 accent-[var(--primary)]"
+              className="h-5 w-5 accent-teal"
             />
-            <span className="text-sm text-foreground">Use this as my default address</span>
+            <span className="text-[15px] text-foreground">Use this as my default address</span>
           </label>
 
           {error && (
-            <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive sm:col-span-2">
+            <p className="rounded-xl bg-peach px-3 py-2.5 text-sm font-semibold text-peach-ink sm:col-span-2">
               {error}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+        <div className="flex items-center justify-end gap-3 border-t-2 border-line px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-secondary"
+            className="focus-ring min-h-11 rounded-full px-4 font-semibold text-teal hover:underline"
           >
             Cancel
           </button>
@@ -425,7 +423,7 @@ function AddressFormDialog({
             type="button"
             onClick={submit}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-60"
+            className="focus-ring inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-navy bg-orange px-6 font-display text-base font-semibold text-navy shadow-btn btn-press disabled:cursor-wait disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {editing ? "Save changes" : "Save address"}
@@ -440,8 +438,8 @@ function AddressFormDialog({
 
 function FieldLabel({ children, required }: { children: React.ReactNode; required?: boolean }) {
   return (
-    <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-      {children} {required && <span className="text-accent">*</span>}
+    <span className="mb-1.5 block text-sm font-semibold text-foreground">
+      {children} {required && <span className="text-peach-ink">*</span>}
     </span>
   );
 }
@@ -471,7 +469,7 @@ function TextField({
     <label className="block">
       <span className="mb-1.5 flex items-center justify-between">
         <FieldLabel required={required}>{label}</FieldLabel>
-        {hint && <span className="text-[11px] font-normal text-primary">{hint}</span>}
+        {hint && <span className="text-xs font-medium text-teal">{hint}</span>}
       </span>
       <input
         type={type}
@@ -480,7 +478,7 @@ function TextField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="min-h-12 w-full rounded-xl border-2 border-line bg-card px-4 text-base text-foreground placeholder:text-slate input-ring"
       />
     </label>
   );
@@ -501,30 +499,30 @@ function StateSelect({ value, onChange }: { value: string; onChange: (v: string)
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-full items-center justify-between rounded-xl border border-border bg-background px-3.5 text-left text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="flex min-h-12 w-full items-center justify-between rounded-xl border-2 border-line bg-card px-4 text-left text-base input-ring"
       >
-        <span className={value ? "font-medium text-foreground" : "text-muted-foreground"}>
+        <span className={value ? "font-medium text-foreground" : "text-slate"}>
           {value || "Select state / UT"}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-slate" />
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-border bg-popover shadow-xl">
+          <div className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border-2 border-navy bg-popover shadow-sticker dark:border-line">
             <div className="border-b border-border p-2">
               <input
                 autoFocus
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search"
-                className="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-sm text-foreground outline-none focus:border-primary"
+                className="min-h-10 w-full rounded-lg border-2 border-line bg-card px-3 text-sm text-foreground input-ring"
               />
             </div>
             <div className="max-h-44 space-y-0.5 overflow-y-auto p-1">
               {filtered.length === 0 ? (
-                <p className="p-3 text-center text-xs text-muted-foreground">No match</p>
+                <p className="p-3 text-center text-sm text-slate">No match</p>
               ) : (
                 filtered.map((state) => (
                   <button
@@ -538,8 +536,8 @@ function StateSelect({ value, onChange }: { value: string; onChange: (v: string)
                     className={cn(
                       "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors",
                       value === state
-                        ? "bg-primary/10 font-semibold text-primary"
-                        : "text-foreground hover:bg-secondary",
+                        ? "bg-mint font-semibold text-mint-ink"
+                        : "text-foreground hover:bg-cloud",
                     )}
                   >
                     {state}

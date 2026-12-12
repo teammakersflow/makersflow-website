@@ -1,41 +1,82 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Check, ShoppingCart, Star, Zap, ShieldCheck, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Cpu,
+  GraduationCap,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Star,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { CartIcon } from "@/components/store/CartIcon";
+import { Header } from "@/components/landing/Header";
+import { Footer } from "@/components/landing/Footer";
+import { AvailabilityChip, ProductCard } from "@/components/store/ProductCard";
+import { Chip } from "@/components/mf";
 import { useAuth } from "@/integrations/supabase/auth";
-import { fetchProduct,
-         formatPrice, 
-         fetchProductReviews, 
-         submitProductReview,
-         fetchMyProductReview,
-         updateProductReview, 
-        } from "@/lib/store-data";
-import { reviewService } from "@/lib/reviewService";
+import {
+  fetchProduct,
+  fetchProducts,
+  formatPrice,
+  fetchProductReviews,
+  submitProductReview,
+  fetchMyProductReview,
+  updateProductReview,
+  type Product,
+} from "@/lib/store-data";
+import { fetchShiprocketRate, parseEtdDays } from "@/lib/shipping";
 import { useCart, flyToCart } from "@/lib/cart";
 import { ImageCarousel } from "@/components/common/ImageCarousel";
+import { cn } from "@/lib/utils";
+
+/* MakersFlow redesign 2026 — Kit details page (route /store/$id).
+   Gallery, availability, price, quantity, Add to cart / Buy now, delivery PIN
+   check, what's in the box, linked course, related kits and reviews.
+   Cart, checkout and review logic are unchanged. */
 
 export const Route = createFileRoute("/store/$id")({
   head: () => ({
     meta: [
-      { title: "Product — MakersFlow Store" },
+      { title: "Kit — MakersFlow" },
       {
         name: "description",
-        content: "Product details, features and pricing on MakersFlow Store.",
+        content: "Kit details, what's in the box, price and delivery on MakersFlow.",
       },
     ],
   }),
   component: ProductDetailPage,
 });
 
+const MAX_QTY = 9;
+
+function PageShell({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  return (
+    <div
+      className={
+        user ? "flex min-h-screen w-full bg-background" : "min-h-screen w-full bg-background"
+      }
+    >
+      {loading ? null : user ? <AppSidebar /> : <Header />}
+      <main className="min-w-0 flex-1 overflow-x-hidden">{children}</main>
+      {!loading && !user && <Footer />}
+    </div>
+  );
+}
+
 function ProductDetailPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const { addItem, cartIconRef, triggerBump } = useCart();
-  const [activeImage, setActiveImage] = useState(0);
+  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
@@ -45,45 +86,63 @@ function ProductDetailPage() {
     queryFn: () => fetchProduct(id),
   });
 
+  // Same cached list the Kits page uses, for "Makers also added"
+  const allQ = useQuery({
+    queryKey: ["store", "products"],
+    queryFn: fetchProducts,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const p = productQ.data;
+
+  const related = useMemo(() => {
+    if (!p) return [] as Product[];
+    const others = (allQ.data ?? []).filter((x) => x.id !== p.id && !x.is_course);
+    const sameSub = others.filter((x) => p.subcategory && x.subcategory === p.subcategory);
+    const sameCat = others.filter(
+      (x) => x.category === p.category && !sameSub.some((s) => s.id === x.id),
+    );
+    return [...sameSub, ...sameCat].slice(0, 4);
+  }, [allQ.data, p]);
+
   if (productQ.isLoading) {
     return (
-      <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
-        <main className="flex-1">
-          <div className="mx-auto max-w-6xl px-4 py-10 md:px-8">
-            <div className="grid gap-8 lg:grid-cols-2">
-              <div className="aspect-square animate-pulse rounded-3xl bg-secondary" />
-              <div className="space-y-4">
-                <div className="h-6 w-1/3 animate-pulse rounded bg-secondary" />
-                <div className="h-9 w-3/4 animate-pulse rounded bg-secondary" />
-                <div className="h-4 w-full animate-pulse rounded bg-secondary" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-secondary" />
-                <div className="h-12 w-1/2 animate-pulse rounded bg-secondary" />
-              </div>
+      <PageShell>
+        <div className="mx-auto max-w-[1296px] px-4 py-10 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div className="aspect-square animate-pulse rounded-[24px] bg-cloud" />
+            <div className="space-y-4">
+              <div className="h-6 w-1/3 animate-pulse rounded-full bg-cloud" />
+              <div className="h-10 w-3/4 animate-pulse rounded-lg bg-cloud" />
+              <div className="h-4 w-full animate-pulse rounded bg-cloud" />
+              <div className="h-4 w-5/6 animate-pulse rounded bg-cloud" />
+              <div className="h-12 w-1/2 animate-pulse rounded-full bg-cloud" />
             </div>
           </div>
-        </main>
-      </div>
+        </div>
+      </PageShell>
     );
   }
 
-  const p = productQ.data;
   if (!p) {
     return (
-      <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
-        <main className="grid flex-1 place-items-center px-6 text-center">
+      <PageShell>
+        <div className="grid min-h-[60vh] place-items-center px-6 text-center">
           <div>
-            <h1 className="font-display text-2xl font-bold text-foreground">Product not found</h1>
+            <div className="mx-auto mb-4 grid h-20 w-20 place-items-center rounded-[20px] border-2 border-navy bg-peach">
+              <Cpu className="h-9 w-9 text-peach-ink" aria-hidden />
+            </div>
+            <h1 className="font-display text-3xl font-semibold text-foreground">Kit not found</h1>
+            <p className="mt-2 text-slate">It may have been removed or the link is wrong.</p>
             <Link
               to="/store"
-              className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+              className="focus-ring mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-navy bg-orange px-6 font-display font-semibold text-navy shadow-btn btn-press"
             >
-              <ArrowLeft className="h-4 w-4" /> Back to Store
+              Browse all kits
             </Link>
           </div>
-        </main>
-      </div>
+        </div>
+      </PageShell>
     );
   }
 
@@ -93,265 +152,414 @@ function ProductDetailPage() {
     p.original_price && p.original_price > p.price
       ? Math.round(((p.original_price - p.price) / p.original_price) * 100)
       : null;
+  const stockCap =
+    p.stock_quantity != null && p.stock_quantity > 0
+      ? Math.min(MAX_QTY, p.stock_quantity)
+      : MAX_QTY;
 
-  const fly = () => {
+  const requireSignIn = () => {
+    navigate({ to: "/login", search: { redirect: `/store/${p.id}` } });
+  };
+
+  const handleAdd = () => {
+    if (!p.in_stock) return;
+    if (!user) return requireSignIn();
+
     const from = heroRef.current?.getBoundingClientRect();
     const to = cartIconRef.current?.getBoundingClientRect();
     if (from && to) flyToCart({ fromRect: from, toRect: to, imageUrl: p.thumbnail_url });
+
+    addItem(p, qty);
+    triggerBump();
+    toast.success(`Added ${qty > 1 ? `${qty} × ` : ""}${p.title} to cart`, {
+      action: { label: "Checkout", onClick: () => navigate({ to: "/checkout" }) },
+    });
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1300);
   };
 
-
-const handleAdd = () => {
-  if (!p.in_stock) return;
-
-  if (!user) {
-    navigate({
-      to: "/login",
-      search: { redirect: `/store/${p.id}` },
-    });
-    return;
-  }
-
-  fly();
-  addItem(p);
-  triggerBump();
-  toast.success(`Added "${p.title}" to cart`);
-  setAdded(true);
-  window.setTimeout(() => setAdded(false), 1200);
-};
-
-
-
-const handleBuyNow = () => {
-  if (!p.in_stock) return;
-
-  if (!user) {
-    navigate({
-      to: "/login",
-      search: { redirect: `/store/${p.id}` },
-    });
-    return;
-  }
-
-  addItem(p);
-  triggerBump();
-  navigate({ to: "/checkout" });
-};
-
+  const handleBuyNow = () => {
+    if (!p.in_stock) return;
+    if (!user) return requireSignIn();
+    addItem(p, qty);
+    triggerBump();
+    navigate({ to: "/checkout" });
+  };
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
-      {user && <AppSidebar />}
-      <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
-          <div className="mb-6 flex items-center justify-between">
-            <Link
-              to="/store"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-4 w-4" /> Back to Store
-            </Link>
-            <CartIcon />
+    <PageShell>
+      <div className="mx-auto max-w-[1296px] px-4 py-6 sm:px-6 lg:py-10">
+        {/* Breadcrumb + cart */}
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate">
+              <li>
+                <Link to="/store" className="focus-ring font-semibold text-teal hover:underline">
+                  Kits
+                </Link>
+              </li>
+              {p.subcategory && (
+                <>
+                  <ChevronRight className="h-4 w-4" aria-hidden />
+                  <li>{p.subcategory}</li>
+                </>
+              )}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+              <li aria-current="page" className="line-clamp-1 font-semibold text-foreground">
+                {p.title}
+              </li>
+            </ol>
+          </nav>
+          <CartIcon />
+        </div>
+
+        <div className="grid gap-10 lg:grid-cols-2">
+          {/* Gallery */}
+          <div ref={heroRef} className="lg:sticky lg:top-6 lg:self-start">
+            {images.length > 0 ? (
+              <div className="overflow-hidden rounded-[24px] border-2 border-navy bg-mint shadow-sticker">
+                <ImageCarousel
+                  images={images}
+                  alt={p.title}
+                  badge={
+                    p.badge ? (
+                      <span className="rounded-full border-2 border-navy bg-sunshine px-3 py-1 text-xs font-semibold text-navy">
+                        {p.badge}
+                      </span>
+                    ) : undefined
+                  }
+                />
+              </div>
+            ) : (
+              <div className="grid aspect-square place-items-center rounded-[24px] border-2 border-navy bg-mint shadow-sticker">
+                <Cpu className="h-[96px] w-[96px] text-mint-ink" strokeWidth={1.4} aria-hidden />
+              </div>
+            )}
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* Gallery */}
-            <div>
-              <ImageCarousel
-                images={images}
-                alt={p.title}
-                badge={
-                  !p.in_stock ? (
-                    <span className="rounded-full bg-foreground/80 px-3 py-1 text-xs font-bold text-background backdrop-blur-sm">
-                      Out of Stock
-                    </span>
-                  ) : p.badge ? (
-                    <span className="rounded-full bg-accent px-3 py-1 text-xs font-black uppercase text-accent-foreground shadow-md">
-                      {p.badge}
-                    </span>
-                  ) : undefined
-                }
-              />
+          {/* Info */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex flex-col gap-5"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <AvailabilityChip p={p} />
+              {p.subcategory && <Chip tint="mint">{p.subcategory}</Chip>}
+              {p.category && p.category !== p.subcategory && <Chip tint="line">{p.category}</Chip>}
             </div>
 
-            {/* Info */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="space-y-5"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                {p.category && (
-                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-                    {p.category}
-                  </span>
-                )}
-                {p.badge && (
-                  <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wide text-accent-foreground">
-                    {p.badge}
-                  </span>
-                )}
-                {p.in_stock ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">
-                    <Check className="h-3.5 w-3.5" /> In Stock
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-destructive/15 px-3 py-1 text-xs font-semibold text-destructive">
-                    Out of Stock
-                  </span>
-                )}
-              </div>
+            <h1 className="font-display text-4xl font-bold leading-tight text-foreground md:text-5xl">
+              {p.title}
+            </h1>
 
-              <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
-                {p.title}
-              </h1>
-
-              {p.rating != null && (
-                <a
-                  href="#customer-reviews"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("customer-reviews")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="inline-flex items-center gap-2 text-sm rounded-full bg-secondary/60 px-3 py-1.5 hover:bg-secondary transition-all w-fit cursor-pointer"
-                  title="Scroll to customer reviews"
-                >
-                  <div className="flex items-center gap-1 text-accent">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-4 w-4 ${i < Math.round(p.rating!) ? "fill-accent" : "opacity-30"}`}
-                      />
-                    ))}
-                  </div>
-                  <span className="font-semibold text-foreground">{p.rating.toFixed(1)}</span>
-                  {p.total_reviews != null && (
-                    <span className="text-muted-foreground">({p.total_reviews} reviews)</span>
-                  )}
-                </a>
-              )}
-
-              <div className="flex items-end gap-3">
-                <span className="font-display text-4xl font-bold text-foreground">
-                  {formatPrice(p.price)}
+            {p.rating != null && p.total_reviews ? (
+              <a
+                href="#reviews"
+                className="focus-ring inline-flex w-fit items-center gap-2 text-sm"
+              >
+                <span className="flex" aria-hidden>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        "h-4 w-4",
+                        i < Math.round(p.rating!) ? "fill-sunshine text-butter-ink" : "text-line",
+                      )}
+                    />
+                  ))}
                 </span>
-                {p.original_price && p.original_price > p.price && (
-                  <>
-                    <span className="pb-1 text-lg text-muted-foreground line-through">
-                      {formatPrice(p.original_price)}
-                    </span>
-                    {discount && (
-                      <span className="mb-1 rounded-md bg-accent/15 px-2 py-0.5 text-xs font-bold text-accent">
-                        {discount}% OFF
-                      </span>
-                    )}
-                  </>
-                )}
-              </div>
+                <span className="font-semibold text-foreground">{p.rating.toFixed(1)}</span>
+                <span className="text-teal underline-offset-4 hover:underline">
+                  {p.total_reviews} review{p.total_reviews === 1 ? "" : "s"}
+                </span>
+              </a>
+            ) : null}
 
-              {p.description && (
-                <p className="leading-relaxed text-muted-foreground">{p.description}</p>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <span className="font-display text-5xl font-semibold text-foreground">
+                {p.price === 0 ? "Free" : formatPrice(p.price)}
+              </span>
+              {discount && (
+                <>
+                  <span className="text-lg text-slate line-through">
+                    {formatPrice(p.original_price!)}
+                  </span>
+                  <Chip tint="sprout">Save {discount}%</Chip>
+                </>
               )}
+            </div>
+            <p className="-mt-3 text-sm text-slate">Price includes GST.</p>
 
-              {p.features && p.features.length > 0 && (
-                <div className="rounded-2xl bg-card p-5">
-                  <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-foreground">
-                    What's included
-                  </h3>
-                  <ul className="space-y-2">
-                    {p.features.map((f, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            {p.description && (
+              <p className="text-lg leading-relaxed text-foreground/85">{p.description}</p>
+            )}
 
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <motion.button
-                  onClick={handleAdd}
-                  disabled={!p.in_stock}
-                  animate={{
-                    backgroundColor: added ? "var(--color-success, #16A34A)" : "transparent",
-                    borderColor: added
-                      ? "var(--color-success, #16A34A)"
-                      : "var(--color-primary, #4F46E5)",
-                    color: added ? "#fff" : "var(--color-primary, #4F46E5)",
-                  }}
-                  transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border-2 bg-card px-6 py-3.5 font-semibold transition-all hover:scale-[1.02] active:scale-[0.97] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    {added ? (
-                      <motion.span
-                        key="added"
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-                        className="flex items-center gap-2"
-                      >
-                        <Check className="h-5 w-5" strokeWidth={3} />
-                        Added
-                      </motion.span>
-                    ) : (
-                      <motion.span
-                        key="idle"
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-                        className="flex items-center gap-2"
-                      >
-                        <ShoppingCart className="h-5 w-5" />
-                        Add to Cart
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </motion.button>
-                <button
-                  onClick={handleBuyNow}
-                  disabled={!p.in_stock}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-6 py-3.5 font-semibold text-primary-foreground shadow-[var(--shadow-glow-primary)] transition-all hover:scale-[1.02] active:scale-[0.97] duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
-                >
-                  <Zap className="h-5 w-5" />
-                  Buy Now
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                {[
-                  { icon: Truck, label: "Free shipping" },
-                  { icon: ShieldCheck, label: "Secure payment" },
-                  { icon: Check, label: "30-day returns" },
-                ].map(({ icon: Icon, label }) => (
+            {/* Quantity + actions */}
+            {p.in_stock ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <span id="qty-label" className="text-sm font-semibold text-foreground">
+                    Quantity
+                  </span>
                   <div
-                    key={label}
-                    className="flex flex-col items-center gap-1.5 rounded-xl bg-secondary/50 p-3 text-center"
+                    role="group"
+                    aria-labelledby="qty-label"
+                    className="inline-flex items-center overflow-hidden rounded-full border-2 border-navy bg-card"
                   >
-                    <Icon className="h-4 w-4 text-primary" />
-                    <span className="text-[11px] font-semibold text-foreground">{label}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      disabled={qty <= 1}
+                      aria-label="Decrease quantity"
+                      className="focus-ring grid h-11 w-11 place-items-center text-navy hover:bg-cloud disabled:text-slate disabled:hover:bg-transparent dark:text-foreground"
+                    >
+                      <Minus className="h-4 w-4" aria-hidden />
+                    </button>
+                    <span
+                      aria-live="polite"
+                      className="min-w-10 text-center font-display text-lg font-semibold"
+                    >
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.min(stockCap, q + 1))}
+                      disabled={qty >= stockCap}
+                      aria-label="Increase quantity"
+                      className="focus-ring grid h-11 w-11 place-items-center text-navy hover:bg-cloud disabled:text-slate disabled:hover:bg-transparent dark:text-foreground"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden />
+                    </button>
                   </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
+                </div>
 
-          {/* Product Reviews Section */}
-          <div id="customer-reviews" className="mt-12 border-t border-border pt-8 space-y-6">
-            <h2 className="font-display text-2xl font-bold text-foreground">Customer Reviews</h2>
-            <ProductReviewsSection productId={p.id} />
-          </div>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={handleAdd}
+                    className={cn(
+                      "focus-ring inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-full border-2 border-navy px-7 font-display text-lg font-semibold text-navy shadow-btn btn-press",
+                      added ? "bg-sprout" : "bg-orange",
+                    )}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={added ? "added" : "idle"}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15 }}
+                        className="inline-flex items-center gap-2"
+                      >
+                        {added ? (
+                          <>
+                            <Check className="h-5 w-5" strokeWidth={3} aria-hidden /> Added
+                          </>
+                        ) : (
+                          "Add to cart"
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    className="focus-ring inline-flex min-h-14 flex-1 items-center justify-center rounded-full border-2 border-navy bg-card px-7 font-display text-lg font-semibold text-foreground hover:bg-cloud dark:border-line"
+                  >
+                    Buy now
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[20px] border-2 border-line bg-cloud p-5">
+                <p className="font-display text-lg font-semibold text-foreground">
+                  This kit is out of stock
+                </p>
+                <p className="mt-1 text-sm text-slate">
+                  Back-in-stock alerts are coming soon. Meanwhile, see similar kits below.
+                </p>
+              </div>
+            )}
+
+            <DeliveryCheck product={p} qty={qty} />
+
+            {/* Linked course */}
+            {!p.is_course && p.course_id && (
+              <Link
+                to="/course/$id"
+                params={{ id: p.course_id }}
+                className="focus-ring group flex items-center gap-4 rounded-[20px] border-2 border-navy bg-ice p-4 transition-colors hover:bg-ice/70"
+              >
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-card">
+                  <GraduationCap className="h-6 w-6 text-ice-ink" aria-hidden />
+                </span>
+                <span className="flex-1">
+                  <span className="block font-display text-lg font-semibold text-foreground">
+                    Learn with this kit
+                  </span>
+                  <span className="block text-sm text-ice-ink">
+                    Open the course that uses these parts
+                  </span>
+                </span>
+                <ArrowRight
+                  className="h-5 w-5 text-ice-ink transition-transform group-hover:translate-x-1"
+                  aria-hidden
+                />
+              </Link>
+            )}
+
+            {/* What's in the box */}
+            {p.features && p.features.length > 0 && (
+              <section className="rounded-[20px] border-2 border-line bg-card p-5">
+                <h2 className="mb-3 font-display text-xl font-semibold text-foreground">
+                  What's in the box
+                </h2>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {p.features.map((f, i) => (
+                    <li key={i} className="flex items-start gap-2 text-[15px] text-foreground">
+                      <Check
+                        className="mt-0.5 h-4 w-4 shrink-0 text-sprout-ink"
+                        strokeWidth={3}
+                        aria-hidden
+                      />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <ul className="grid gap-3 sm:grid-cols-2">
+              <li className="flex items-center gap-3 rounded-[16px] bg-cloud p-3.5 text-sm font-semibold text-foreground">
+                <ShieldCheck className="h-5 w-5 text-teal" aria-hidden />
+                Secure payment via Razorpay
+              </li>
+              <li className="flex items-center gap-3 rounded-[16px] bg-cloud p-3.5 text-sm font-semibold text-foreground">
+                <Truck className="h-5 w-5 text-teal" aria-hidden />
+                Delivered across India
+              </li>
+            </ul>
+          </motion.div>
         </div>
-      </main>
-    </div>
+
+        {/* Makers also added */}
+        {related.length > 0 && (
+          <section className="mt-[64px]">
+            <div className="mb-6 flex items-baseline justify-between gap-4">
+              <h2 className="font-display text-3xl font-semibold text-foreground">
+                Makers also added
+              </h2>
+              <Link
+                to="/store"
+                className="focus-ring text-sm font-semibold text-teal hover:underline"
+              >
+                View all kits
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {related.map((r, i) => (
+                <ProductCard key={r.id} p={r} index={i} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Reviews */}
+        <section id="reviews" className="mt-[64px] scroll-mt-6 border-t-2 border-line pt-10">
+          <h2 className="mb-6 font-display text-3xl font-semibold text-foreground">Reviews</h2>
+          <ProductReviewsSection productId={p.id} />
+        </section>
+      </div>
+    </PageShell>
   );
 }
 
+/* ── Delivery PIN check ───────────────────────────────────────────────
+   Asks the existing shipping-rate endpoint for a quote. Read-only: it does
+   not create a shipment. If the courier can't be reached, we say so and
+   confirm the cost at checkout. */
+function DeliveryCheck({ product, qty }: { product: Product; qty: number }) {
+  const [pin, setPin] = useState("");
+  const [state, setState] = useState<
+    | { kind: "idle" }
+    | { kind: "loading" }
+    | { kind: "ok"; days: number | null; fee: number }
+    | { kind: "unknown" }
+    | { kind: "invalid" }
+  >({ kind: "idle" });
 
+  if (product.is_course) return null;
+
+  const check = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = pin.replace(/\D/g, "");
+    if (clean.length !== 6) {
+      setState({ kind: "invalid" });
+      return;
+    }
+    setState({ kind: "loading" });
+    const rate = await fetchShiprocketRate({
+      pincode: clean,
+      weightKg: (product.weight_kg ?? 0.5) * qty,
+      declaredValue: product.price * qty,
+    });
+    if (rate && typeof rate.fee === "number") {
+      setState({ kind: "ok", days: parseEtdDays(rate.etd), fee: Math.round(rate.fee) });
+    } else {
+      setState({ kind: "unknown" });
+    }
+  };
+
+  return (
+    <form onSubmit={check} className="rounded-[20px] border-2 border-line bg-card p-4">
+      <label htmlFor="pin" className="flex items-center gap-2 text-sm font-semibold">
+        <Truck className="h-4 w-4 text-teal" aria-hidden />
+        Check delivery to your PIN code
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="pin"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={6}
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+          placeholder="6-digit PIN"
+          aria-describedby="pin-result"
+          className="min-h-11 w-full max-w-[200px] rounded-xl border-2 border-line bg-card px-4 text-base text-foreground placeholder:text-slate input-ring"
+        />
+        <button
+          type="submit"
+          disabled={state.kind === "loading"}
+          className="focus-ring min-h-11 rounded-full border-2 border-navy bg-card px-5 font-display font-semibold text-foreground hover:bg-cloud disabled:cursor-wait dark:border-line"
+        >
+          {state.kind === "loading" ? "Checking…" : "Check"}
+        </button>
+      </div>
+      <p id="pin-result" aria-live="polite" className="mt-2 min-h-5 text-sm">
+        {state.kind === "invalid" && (
+          <span className="font-semibold text-peach-ink">Enter a 6-digit PIN code.</span>
+        )}
+        {state.kind === "ok" && (
+          <span className="text-sprout-ink">
+            <b>Delivers to {pin}</b>
+            {state.days ? ` in about ${state.days} days` : ""}. Shipping about{" "}
+            {state.fee === 0 ? "free" : formatPrice(state.fee)}; final cost shown at checkout.
+          </span>
+        )}
+        {state.kind === "unknown" && (
+          <span className="text-slate">
+            We couldn't check this PIN right now. Delivery and cost are confirmed at checkout.
+          </span>
+        )}
+      </p>
+    </form>
+  );
+}
+
+/* ── Reviews (logic unchanged, restyled) ─────────────────────────────── */
 function ProductReviewsSection({ productId }: { productId: string }) {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -388,31 +596,26 @@ function ProductReviewsSection({ productId }: { productId: string }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!user) {
       toast.error("Please sign in to submit a review");
       return;
     }
-
     setSubmitting(true);
-
-    const res = editing && myReview
-      ? await updateProductReview(myReview.id, rating, comment)
-      : await submitProductReview(user.id, productId, rating, comment);
-
+    const res =
+      editing && myReview
+        ? await updateProductReview(myReview.id, rating, comment)
+        : await submitProductReview(user.id, productId, rating, comment);
     setSubmitting(false);
 
     if (res.ok) {
       toast.success(
         editing
-          ? "Review updated! It is pending admin approval."
-          : "Review submitted! Thank you for your feedback. ⭐",
+          ? "Review updated. It will show once it's approved."
+          : "Thanks! Your review will show once it's approved.",
       );
-
       setEditing(false);
       setRating(5);
       setComment("");
-
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["product-reviews", productId] }),
         qc.invalidateQueries({ queryKey: ["my-product-review", productId] }),
@@ -425,164 +628,166 @@ function ProductReviewsSection({ productId }: { productId: string }) {
   };
 
   const reviews = reviewsQ.data ?? [];
+  const showForm = user && (!myReview || editing);
 
   return (
-    <div className="space-y-6">
-      {user ? (
-        <div className="max-w-2xl space-y-3">
-          {myReview && !editing && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Your Review
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Status: {myReview.status}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleEdit}
-                disabled={myReviewQ.isLoading}
-                className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-secondary disabled:opacity-50"
-              >
-                Edit Review
-              </button>
-            </div>
-          )}
+    <div className="grid gap-[32px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      {/* Write / your review */}
+      <div className="flex flex-col gap-4">
+        {!user && (
+          <div className="rounded-[20px] border-2 border-line bg-cloud p-5">
+            <p className="text-[15px] text-foreground">
+              <Link to="/login" className="focus-ring font-semibold text-teal hover:underline">
+                Log in
+              </Link>{" "}
+              to review this kit.
+            </p>
+          </div>
+        )}
 
+        {user && myReview && !editing && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border-2 border-line bg-butter p-5">
+            <div>
+              <p className="font-display text-lg font-semibold text-butter-ink">Your review</p>
+              <p className="text-sm text-butter-ink">Status: {myReview.status}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleEdit}
+              disabled={myReviewQ.isLoading}
+              className="focus-ring min-h-11 rounded-full border-2 border-navy bg-card px-5 font-display font-semibold text-foreground hover:bg-cloud disabled:opacity-50"
+            >
+              Edit review
+            </button>
+          </div>
+        )}
+
+        {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-border bg-card p-6 space-y-4 max-w-2xl"
+            className="flex flex-col gap-4 rounded-[24px] border-2 border-navy bg-card p-6 shadow-sticker"
           >
-            <h3 className="font-display text-base font-bold text-foreground">
-              {editing ? "Edit Your Product Review" : "Write a Product Review"}
+            <h3 className="font-display text-xl font-semibold text-foreground">
+              {editing ? "Edit your review" : "Review this kit"}
             </h3>
 
-            <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Rating
-              </label>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setRating(star)}
-                    aria-label={`${star} star${star === 1 ? "" : "s"}`}
-                    className="p-1 transition-transform hover:scale-110"
-                  >
-                    <Star
-                      className={`h-6 w-6 ${
-                        star <= rating
-                          ? "fill-accent text-accent"
-                          : "text-muted-foreground/30"
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
+            <div role="radiogroup" aria-label="Rating" className="flex gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  role="radio"
+                  aria-checked={star === rating}
+                  aria-label={`${star} star${star === 1 ? "" : "s"}`}
+                  onClick={() => setRating(star)}
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-lg transition-transform hover:scale-110"
+                >
+                  <Star
+                    className={cn(
+                      "h-[32px] w-[32px]",
+                      star <= rating ? "fill-sunshine text-butter-ink" : "text-line",
+                    )}
+                    aria-hidden
+                  />
+                </button>
+              ))}
             </div>
 
-            <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Your Review
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="review-text" className="text-sm font-semibold">
+                Your review
               </label>
               <textarea
-                rows={3}
+                id="review-text"
+                rows={4}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share your experience with this item..."
-                className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder="What did you build with it? Was it easy to use?"
+                className="w-full rounded-xl border-2 border-line bg-card p-3 text-[15px] text-foreground placeholder:text-slate input-ring"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
                 disabled={submitting || myReviewQ.isLoading}
-                className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+                className="focus-ring min-h-11 rounded-full border-2 border-navy bg-orange px-6 font-display font-semibold text-navy shadow-btn btn-press disabled:cursor-wait disabled:opacity-60"
               >
                 {submitting
                   ? editing
-                    ? "Updating..."
-                    : "Submitting..."
+                    ? "Updating…"
+                    : "Posting…"
                   : editing
-                    ? "Update Review"
-                    : "Submit Review"}
+                    ? "Update review"
+                    : "Post review"}
               </button>
-
               {editing && (
                 <button
                   type="button"
                   onClick={handleCancelEdit}
                   disabled={submitting}
-                  className="rounded-xl border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary disabled:opacity-50"
+                  className="focus-ring min-h-11 px-2 font-semibold text-teal hover:underline"
                 >
                   Cancel
                 </button>
               )}
             </div>
           </form>
-        </div>
-      ) : (
-        <div className="max-w-2xl rounded-2xl border border-border bg-card p-5 text-center">
-          <p className="text-sm text-muted-foreground">
-            Sign in to leave a review for this product.
-          </p>
-        </div>
-      )}
+        )}
+      </div>
 
-      {reviews.length === 0 ? (
-        <div className="max-w-2xl rounded-2xl border border-dashed border-border p-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            No reviews yet for this product. Be the first to review!
-          </p>
-        </div>
-      ) : (
-        <div className="max-w-2xl space-y-4">
-          {reviews.map((r) => (
-            <article
-              key={r.id}
-              className="space-y-2 rounded-2xl border border-border bg-card p-5"
-            >
-              <div className="flex items-center justify-between">
+      {/* Approved reviews */}
+      <div className="flex flex-col gap-4">
+        {reviews.length === 0 ? (
+          <div className="rounded-[20px] border-2 border-dashed border-line p-[32px] text-center">
+            <p className="text-[15px] text-slate">
+              No reviews yet. Be the first to review this kit.
+            </p>
+          </div>
+        ) : (
+          reviews.map((r) => (
+            <article key={r.id} className="rounded-[20px] border-2 border-line bg-card p-5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-primary to-accent font-display text-sm font-bold text-white">
-                    {(r.user_name ?? "A").slice(0, 1)}
-                  </div>
+                  <span
+                    aria-hidden
+                    className="grid h-10 w-10 place-items-center rounded-full bg-turquoise font-display text-base font-semibold text-navy"
+                  >
+                    {(r.user_name ?? "M").slice(0, 1).toUpperCase()}
+                  </span>
                   <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      {r.user_name ?? "Verified Buyer"}
+                    <p className="text-[15px] font-semibold text-foreground">
+                      {r.user_name ?? "MakersFlow maker"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(r.created_at).toLocaleDateString()}
+                    <p className="text-[13px] text-slate">
+                      {new Date(r.created_at).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5">
+                <span className="flex" aria-label={`${r.rating} out of 5 stars`}>
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
-                      className={
-                        i < r.rating
-                          ? "h-4 w-4 fill-accent text-accent"
-                          : "h-4 w-4 text-muted-foreground/30"
-                      }
+                      aria-hidden
+                      className={cn(
+                        "h-4 w-4",
+                        i < r.rating ? "fill-sunshine text-butter-ink" : "text-line",
+                      )}
                     />
                   ))}
-                </div>
+                </span>
               </div>
               {r.comment && (
-                <p className="text-sm leading-relaxed text-foreground">
-                  {r.comment}
-                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-foreground">{r.comment}</p>
               )}
             </article>
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </div>
     </div>
   );
 }
-

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/explore")({
   head: () => ({
     meta: [
-      { title: "Explore Courses — MakersFlow" },
+      { title: "Courses | MakersFlow" },
       {
         name: "description",
         content: "Browse hands-on courses in Robotics, AI, Electronics, IoT and Programming.",
@@ -56,7 +56,7 @@ function ExplorePage() {
     <div className="min-h-screen w-full bg-background">
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      <main className="mx-auto w-full max-w-[1296px] space-y-8 px-6 pb-32 pt-8 md:pb-28">
         <SearchHero
           value={search}
           onChange={(v) => {
@@ -81,7 +81,7 @@ function ExplorePage() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
-                className="text-xs font-semibold text-muted-foreground"
+                className="text-sm font-semibold text-slate"
               >
                 {isLoading
                   ? "Loading…"
@@ -89,15 +89,15 @@ function ExplorePage() {
               </motion.span>
             </AnimatePresence>
 
-            <div className="flex items-center rounded-xl border border-border bg-card p-1">
+            <div className="flex items-center rounded-full border-2 border-navy bg-card p-1">
               <button
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid view"
                 aria-pressed={viewMode === "grid"}
                 className={cn(
-                  "grid h-7 w-7 place-items-center rounded-lg transition-colors",
+                  "grid size-9 place-items-center rounded-full transition-colors",
                   viewMode === "grid"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-navy text-white"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -108,9 +108,9 @@ function ExplorePage() {
                 aria-label="List view"
                 aria-pressed={viewMode === "list"}
                 className={cn(
-                  "grid h-7 w-7 place-items-center rounded-lg transition-colors",
+                  "grid size-9 place-items-center rounded-full transition-colors",
                   viewMode === "list"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-navy text-white"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -125,7 +125,7 @@ function ExplorePage() {
         {isLoading ? (
           <div
             className={cn(
-              "grid gap-5",
+              "grid gap-6",
               viewMode === "grid"
                 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 : "grid-cols-1 sm:grid-cols-2",
@@ -142,7 +142,7 @@ function ExplorePage() {
             <motion.div
               layout
               className={cn(
-                "grid gap-5",
+                "grid gap-6",
                 viewMode === "grid"
                   ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                   : "grid-cols-1 sm:grid-cols-2",
@@ -161,7 +161,7 @@ function ExplorePage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setVisible((v) => v + 12)}
-                  className="rounded-full border border-border bg-card px-8 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-shadow hover:shadow-[var(--shadow-elegant)] hover:border-primary/30 hover:text-primary"
+                  className="min-h-11 rounded-full border-2 border-navy bg-card px-8 font-display font-semibold shadow-btn btn-press"
                 >
                   Load more courses
                 </motion.button>

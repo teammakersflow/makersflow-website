@@ -5,7 +5,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "curriculum", label: "Curriculum" },
   { key: "reviews", label: "Reviews" },
-  { key: "instructor", label: "Instructor" },
 ];
 
 export function CourseTabs({ active, onChange }: { active: TabKey; onChange: (t: TabKey) => void }) {

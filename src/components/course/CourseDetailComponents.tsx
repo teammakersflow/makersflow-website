@@ -84,7 +84,7 @@ export function CourseHero({
           </div>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">{course.title}</h1>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-body-slate dark:text-muted-foreground">
-            {course.instructor_name && <span>by <strong className="text-foreground">{course.instructor_name}</strong></span>}
+            
             {reviews > 0 && course.rating != null && (
               <button type="button" onClick={onSelectReviewsTab} className="inline-flex min-h-11 items-center gap-1.5 rounded-full hover:underline focus-visible:outline-3 focus-visible:outline-teal">
                 <Star className="size-4 fill-sunshine text-sunshine" aria-hidden />

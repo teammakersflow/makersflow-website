@@ -51,8 +51,6 @@ export function PriceCard({
         </button>
       </div>
 
-      <p className="mt-3 text-center text-xs text-slate">30-day money-back guarantee</p>
-
       {course.what_you_will_learn.length > 0 && (
         <div className="mt-6 border-t-2 border-line pt-5">
           <h2 className="font-display text-base font-semibold">What you'll learn</h2>

@@ -15,7 +15,6 @@ import {
   OverviewTab,
   CurriculumTab,
   ReviewsTab,
-  InstructorTab,
 } from "@/components/course/CourseDetailComponents";
 import { useAuth } from "@/integrations/supabase/auth";
 import {
@@ -266,7 +265,6 @@ function CourseDetailPage() {
                         onRefetch={() => reviewsQ.refetch()}
                       />
                     )}
-                    {tab === "instructor" && <InstructorTab course={course} />}
                   </motion.div>
                 </AnimatePresence>
               </div>

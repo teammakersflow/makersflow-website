@@ -2,6 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Header } from "@/components/landing/Header";
+import { Footer } from "@/components/landing/Footer";
+import { Button } from "@/components/ui/button";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { CourseTabs, type TabKey } from "@/components/course/CourseTabs";
 import { PriceCard } from "@/components/course/PriceCard";
@@ -191,7 +194,7 @@ function CourseDetailPage() {
       <div className="flex min-h-screen w-full bg-background">
         {user && <AppSidebar />}
         <div className="grid flex-1 place-items-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-teal" />
         </div>
       </div>
     );
@@ -206,12 +209,7 @@ function CourseDetailPage() {
           <p className="text-muted-foreground mb-6 max-w-md">
             The course you are looking for does not exist, was unpublished, or could not be loaded.
           </p>
-          <button
-            onClick={() => navigate({ to: "/explore" })}
-            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            Back to Explore
-          </button>
+          <Button onClick={() => navigate({ to: "/explore" })}>Back to Courses</Button>
         </div>
       </div>
     );
@@ -221,12 +219,14 @@ function CourseDetailPage() {
     <div className="flex min-h-screen w-full bg-background">
       {user && <AppSidebar />}
       <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+        {!user && <Header />}
         <StickyEnrollBar
           course={course}
           enrolled={enrolled}
           enrolling={enrolling}
           onEnroll={handleEnroll}
           show={showSticky}
+          offset={!user}
         />
         <CourseHero
           course={course}
@@ -234,10 +234,10 @@ function CourseDetailPage() {
           onSelectReviewsTab={() => setTab("reviews")}
         />
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+        <main className="mx-auto w-full max-w-[1296px] px-6 pt-8 pb-28">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
             <div className="min-w-0">
-              <div className="mb-6 -mt-4"><CourseKitCard courseId={id} /></div>
+              <div className="mb-8"><CourseKitCard courseId={id} /></div>
               <CourseTabs active={tab} onChange={setTab} />
               <div className="mt-6">
                 <AnimatePresence mode="wait">
@@ -271,7 +271,7 @@ function CourseDetailPage() {
                 </AnimatePresence>
               </div>
             </div>
-            <aside className="lg:sticky lg:top-4 lg:self-start">
+            <aside className="lg:sticky lg:top-24 lg:self-start">
               <PriceCard
                 course={course}
                 enrolled={enrolled}
@@ -286,6 +286,7 @@ function CourseDetailPage() {
             </aside>
           </div>
         </main>
+        {!user && <Footer />}
       </div>
     </div>
   );

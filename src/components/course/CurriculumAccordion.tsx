@@ -50,8 +50,8 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
   // Handle empty modules
   if (!modules || modules.length === 0) {
     return (
-      <div className="rounded-2xl border border-border bg-card p-12 text-center">
-        <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-secondary">
+      <div className="sticker p-12 text-center">
+        <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-butter text-butter-ink">
           <PlayCircle className="h-6 w-6 text-muted-foreground" />
         </div>
         <h3 className="font-display text-lg font-semibold text-foreground">
@@ -80,16 +80,15 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
           <div
             key={mod.id}
             className={cn(
-              "overflow-hidden rounded-2xl border bg-card transition-colors duration-200",
+              "overflow-hidden rounded-[20px] border-2 border-navy bg-card transition-shadow duration-200",
               isOpen
-                ? "border-primary ring-1 ring-primary/20"
-                : "border-border",
+                ? "shadow-sticker" : "",
             )}
           >
             {/* ── Header ────────────────────────────────────────────────── */}
             <button
               onClick={() => toggle(mod.id)}
-              className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+              className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-teal"
               aria-expanded={isOpen}
             >
               <div className="flex min-w-0 items-start gap-3">
@@ -98,10 +97,10 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                   className={cn(
                     "mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg font-display text-sm font-bold transition-colors",
                     isOpen
-                      ? "bg-primary/15 text-primary"
+                      ? "border-2 border-navy bg-turquoise text-navy"
                       : allDone
-                        ? "bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/15"
-                        : "bg-secondary text-muted-foreground",
+                        ? "bg-sprout text-sprout-ink"
+                        : "bg-cloud text-slate dark:bg-muted",
                   )}
                 >
                   {allDone ? (
@@ -131,7 +130,7 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                         <span aria-hidden className="text-border">
                           ·
                         </span>
-                        <span className="font-medium text-primary">
+                        <span className="font-semibold text-teal">
                           {done}/{total} done
                         </span>
                       </>
@@ -149,7 +148,7 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                 <ChevronDown
                   className={cn(
                     "h-5 w-5 transition-colors",
-                    isOpen ? "text-[#4F46E5]" : "text-muted-foreground",
+                    isOpen ? "text-teal" : "text-muted-foreground",
                   )}
                 />
               </motion.div>
@@ -163,7 +162,7 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
                   "absolute inset-y-0 left-0 rounded-full",
-                  allDone ? "bg-emerald-500" : "bg-gradient-to-r from-[#4F46E5] to-indigo-400",
+                  allDone ? "bg-leaf" : "bg-turquoise",
                 )}
               />
             </div>
@@ -208,12 +207,12 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                               {isLocked ? (
                                 <Lock className="h-4 w-4 text-muted-foreground" />
                               ) : isDone ? (
-                                <CheckCircle2 className="h-4 w-4 text-[#4F46E5]" />
+                                <CheckCircle2 className="h-4 w-4 text-teal" />
                               ) : (
                                 <PlayCircle
                                   className={cn(
                                     "h-4 w-4 transition-colors",
-                                    "text-muted-foreground group-hover:text-[#4F46E5]",
+                                    "text-muted-foreground group-hover:text-teal",
                                   )}
                                 />
                               )}
@@ -225,10 +224,10 @@ export function CurriculumAccordion({ modules, meta = {} }: CurriculumAccordionP
                                 className={cn(
                                   "truncate text-sm leading-snug transition-colors",
                                   isDone
-                                    ? "text-[#4F46E5] line-through decoration-[#4F46E5]/40 decoration-1"
+                                    ? "text-teal line-through decoration-teal/40 decoration-1"
                                     : isLocked
                                       ? "text-muted-foreground"
-                                      : "text-foreground group-hover:text-[#4F46E5]",
+                                      : "text-foreground group-hover:text-teal",
                                 )}
                               >
                                 <span className="mr-2 font-mono text-[11px] text-muted-foreground">

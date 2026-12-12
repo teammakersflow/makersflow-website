@@ -1,142 +1,143 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, X } from "lucide-react";
-import { useState } from "react";
+import { BookOpen, Home, Menu, Moon, Package, Search, ShoppingCart, Sun, User, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/integrations/supabase/auth";
-import { Logo } from "@/components/brand/Logo";
+import { useCart } from "@/lib/cart";
 
-const navLinks = [
-  { label: "Home", to: "/" },
-  { label: "Explore", to: "/explore" },
-  { label: "Store", to: "/store" },
-  { label: "Community", to: "/community" },
-  { label: "Contact", to: "/contact" },
+const NAV = [
+  { to: "/", label: "Home", exact: true },
+  { to: "/explore", label: "Courses" },
+  { to: "/store", label: "Kits" },
+  { to: "/community", label: "Community" },
+  { to: "/contact", label: "About Us" },
 ] as const;
 
+/** Theme switch. Developer B owns dark mode; swap this for the shared hook when it lands. */
+function useTheme() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => { setDark(document.documentElement.classList.contains("dark")); }, []);
+  const toggle = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    try { localStorage.setItem("mf-theme", next ? "dark" : "light"); } catch {}
+    setDark(next);
+  };
+  return { dark, toggle };
+}
+
 export function Header() {
-  const [open, setOpen] = useState(false);
   const { user, loading } = useAuth();
+  const { count } = useCart();
+  const { dark, toggle } = useTheme();
+  const [open, setOpen] = useState(false);
+  const initial = (user?.email ?? "?").charAt(0).toUpperCase();
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [open]);
+
+  const iconBtn = "relative grid size-11 place-items-center rounded-full border-2 border-navy dark:border-line bg-card text-foreground hover:bg-cloud focus-ring";
+  const CartBtn = (
+    <Link to="/store" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`} className={iconBtn}>
+      <ShoppingCart className="size-5" aria-hidden="true" />
+      {count > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 grid min-w-6 h-6 place-items-center rounded-full border-2 border-navy bg-sunshine px-1 text-xs font-bold text-navy">{count}</span>
+      )}
+    </Link>
+  );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 items-center gap-8">
-          <Logo size="md" />
+    <>
+      <header className="sticky top-0 z-40 border-b-2 border-navy dark:border-line bg-background">
+        <div className="mx-auto flex h-[72px] max-w-[1296px] items-center gap-4 px-6">
+          <Link to="/" aria-label="MakersFlow home" className="flex shrink-0 items-center rounded-lg focus-ring">
+            <img src="/makersflow-logo-dark.png" alt="" width={442} height={339} style={{ height: "var(--logo-h)", width: "auto", maxWidth: "none" }} className="[--logo-h:32px] lg:[--logo-h:40px] dark:hidden" />
+            <img src="/makersflow-logo-light.png" alt="" width={442} height={339} style={{ height: "var(--logo-h)", width: "auto", maxWidth: "none" }} className="[--logo-h:32px] lg:[--logo-h:40px] hidden dark:block" />
+          </Link>
 
-          <nav aria-label="Main" className="hidden min-w-0 lg:block">
-            <ul className="flex items-center gap-1">
-              {navLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    to={link.to}
-                    activeOptions={{ exact: link.to === "/" }}
-                    activeProps={{ className: "text-foreground bg-secondary" }}
-                    className="inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-1 ml-4">
+            {NAV.map((n) => (
+              <Link key={n.to} to={n.to} activeOptions={{ exact: "exact" in n }}
+                className="rounded-full px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-cloud focus-ring"
+                activeProps={{ className: "bg-turquoise text-navy hover:bg-turquoise" }}>
+                {n.label}
+              </Link>
+            ))}
           </nav>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Link to="/store" aria-label="Search kits and courses" className={`${iconBtn} hidden md:grid`}><Search className="size-5" aria-hidden="true" /></Link>
+            <button type="button" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className={`${iconBtn} hidden md:grid`}>
+              {dark ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+            </button>
+            {CartBtn}
+            <div className="hidden lg:flex items-center gap-2 ml-1">
+              {!loading && (user ? (
+                <>
+                  <Button asChild><Link to="/dashboard">My learning</Link></Button>
+                  <Link to="/dashboard" aria-label="Your account" className="grid size-11 place-items-center rounded-full border-2 border-navy bg-turquoise font-display font-bold text-navy focus-ring">{initial}</Link>
+                </>
+              ) : (
+                <>
+                  <Button asChild variant="secondary"><Link to="/login">Log in</Link></Button>
+                  <Button asChild><Link to="/register">Sign up</Link></Button>
+                </>
+              ))}
+            </div>
+            <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className={`${iconBtn} lg:hidden`}>
+              <Menu className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="hidden min-h-11 min-w-11 sm:inline-flex"
-          >
-            <Link to="/store" aria-label="Search kits and components">
-              <Search />
-            </Link>
-          </Button>
-
-          {!loading && user ? (
-            <Button asChild className="min-h-11 font-semibold">
-              <Link to="/dashboard">Go to Dashboard</Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="ghost" className="hidden min-h-11 sm:inline-flex">
-                <Link to="/login">Sign in</Link>
-              </Button>
-              <Button asChild className="min-h-11 font-semibold">
-                <Link to="/explore">Start Learning</Link>
-              </Button>
-            </>
-          )}
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="min-h-11 min-w-11 lg:hidden"
-                aria-label="Open navigation menu"
-              >
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[86vw] max-w-sm border-border bg-card p-0">
-              <SheetTitle className="sr-only">Navigation</SheetTitle>
-              <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <Logo size="sm" />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="min-h-11 min-w-11"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close navigation menu"
-                >
-                  <X />
-                </Button>
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-navy text-white animate-in fade-in duration-200">
+          <div className="flex h-[72px] items-center justify-between px-6">
+            <img src="/makersflow-logo-light.png" alt="MakersFlow" width={442} height={339} style={{ height: 32, width: "auto", maxWidth: "none" }} />
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="grid size-11 place-items-center rounded-full border-2 border-white/40 focus-ring"><X className="size-5" aria-hidden="true" /></button>
+          </div>
+          <nav aria-label="Mobile" className="flex flex-col gap-2 px-6 pt-6">
+            {NAV.map((n) => (
+              <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: "exact" in n }}
+                className="rounded-2xl px-4 py-4 font-display text-3xl font-semibold hover:bg-white/10 focus-ring"
+                activeProps={{ className: "bg-turquoise text-navy hover:bg-turquoise" }}>{n.label}</Link>
+            ))}
+          </nav>
+          <div className="mt-auto flex flex-col gap-3 p-6 pb-28">
+            <button type="button" onClick={toggle} className="flex min-h-12 items-center gap-3 rounded-full border-2 border-white/40 px-5 font-semibold focus-ring">
+              {dark ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}{dark ? "Light mode" : "Dark mode"}
+            </button>
+            {user ? (
+              <Button asChild variant="brand" size="lg"><Link to="/dashboard" onClick={() => setOpen(false)}>My learning</Link></Button>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <Button asChild variant="secondary" size="lg"><Link to="/login" onClick={() => setOpen(false)}>Log in</Link></Button>
+                <Button asChild size="lg"><Link to="/register" onClick={() => setOpen(false)}>Sign up</Link></Button>
               </div>
-              <nav aria-label="Mobile" className="px-3 py-4">
-                <ul className="space-y-1">
-                  {navLinks.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        to={link.to}
-                        onClick={() => setOpen(false)}
-                        activeOptions={{ exact: link.to === "/" }}
-                        activeProps={{ className: "bg-secondary text-foreground" }}
-                        className="flex min-h-11 items-center rounded-xl px-4 text-base font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 space-y-2 border-t border-border px-1 pt-6">
-                  {!loading && user ? (
-                    <Button asChild className="min-h-11 w-full font-semibold">
-                      <Link to="/dashboard" onClick={() => setOpen(false)}>
-                        Go to Dashboard
-                      </Link>
-                    </Button>
-                  ) : (
-                    <>
-                      <Button asChild variant="outline" className="min-h-11 w-full">
-                        <Link to="/login" onClick={() => setOpen(false)}>
-                          Sign in
-                        </Link>
-                      </Button>
-                      <Button asChild className="min-h-11 w-full font-semibold">
-                        <Link to="/explore" onClick={() => setOpen(false)}>
-                          Start Learning
-                        </Link>
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </nav>
-            </SheetContent>
-          </Sheet>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      )}
+
+      <nav aria-label="Quick" className="fixed inset-x-4 bottom-4 z-40 flex justify-around rounded-full bg-navy p-1.5 text-white shadow-[0_10px_30px_-8px_rgba(15,23,42,.55)] md:hidden">
+        {[
+          { to: "/", label: "Home", Icon: Home, exact: true },
+          { to: "/explore", label: "Courses", Icon: BookOpen },
+          { to: "/store", label: "Kits", Icon: Package },
+          { to: user ? "/dashboard" : "/login", label: "Me", Icon: User },
+        ].map(({ to, label, Icon, exact }) => (
+          <Link key={label} to={to} activeOptions={{ exact: !!exact }}
+            className="flex min-h-12 min-w-16 flex-col items-center justify-center gap-0.5 rounded-full px-3 text-xs font-semibold focus-ring"
+            activeProps={{ className: "bg-turquoise text-navy" }}>
+            <Icon className="size-5" aria-hidden="true" />{label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

@@ -62,7 +62,9 @@ function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={
-        user ? "flex min-h-screen w-full bg-background" : "min-h-screen w-full bg-background"
+        user
+          ? "flex min-h-screen w-full flex-col bg-background md:flex-row"
+          : "min-h-screen w-full bg-background"
       }
     >
       {loading ? null : user ? <AppSidebar /> : <Header />}
@@ -290,7 +292,7 @@ function ProductDetailPage() {
                 </>
               )}
             </div>
-            <p className="-mt-3 text-sm text-slate">Price includes GST.</p>
+            <p className="-mt-3 text-sm text-slate">Plus GST, shown in your cart.</p>
 
             {p.description && (
               <p className="text-lg leading-relaxed text-foreground/85">{p.description}</p>

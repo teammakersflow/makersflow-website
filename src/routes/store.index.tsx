@@ -115,7 +115,9 @@ function StorePage() {
   return (
     <div
       className={
-        user ? "flex min-h-screen w-full bg-background" : "min-h-screen w-full bg-background"
+        user
+          ? "flex min-h-screen w-full flex-col bg-background md:flex-row"
+          : "min-h-screen w-full bg-background"
       }
     >
       {loading ? null : user ? <AppSidebar /> : <Header />}

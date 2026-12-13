@@ -7,7 +7,7 @@ import { Hero } from "@/components/landing/Hero";
 import { Section, SectionHeading } from "@/components/landing/SectionHeading";
 import { TechnologyCard, type Technology } from "@/components/landing/TechnologyCard";
 import { LearningPathCard, type LearningPath } from "@/components/landing/LearningPathCard";
-import { CourseCard } from "@/components/landing/CourseCard";
+import { CourseCardGrid } from "@/components/explore/CourseCardGrid";
 import { ProjectCard } from "@/components/landing/ProjectCard";
 import { StepsProjectsSection } from "@/components/landing/StepsProjectsSection";
 import { StoreDemo } from "@/components/landing/StoreDemo";
@@ -362,7 +362,7 @@ function LandingPage() {
           title="Learn Skills. Build Projects."
           subtitle="Short, practical courses designed around what you can actually build."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/explore">
                 All courses
                 <ArrowRight aria-hidden="true" />
@@ -371,9 +371,7 @@ function LandingPage() {
           }
         />
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredCourses.slice(0, 6).map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
+          {featuredCourses.slice(0, 6).map((course, i) => <CourseCardGrid key={course.id} c={course} index={i} />)}
         </div>
       </Section>
 
@@ -390,7 +388,7 @@ function LandingPage() {
           title="Everything You Need to Build."
           subtitle="From your first circuit to your next robot, get the hardware and tools you need to turn ideas into reality."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/store">
                 Visit the store
                 <ArrowRight aria-hidden="true" />
@@ -449,7 +447,7 @@ function LandingPage() {
           title="Made by Makers."
           subtitle="See what other creators are building, share your projects and get inspired."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/community">
                 View Community
                 <ArrowRight aria-hidden="true" />
@@ -496,7 +494,7 @@ function LandingPage() {
           title="Build. Compete. Innovate."
           subtitle="Put your skills to the test through real-world challenges."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/challenges/30-day">
                 Explore Challenges
                 <ArrowRight aria-hidden="true" />
@@ -529,7 +527,7 @@ function LandingPage() {
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="min-h-11">
+              <Button asChild variant="secondary">
                 <Link to="/contact">Talk to Our Team</Link>
               </Button>
             </div>
@@ -543,7 +541,7 @@ function LandingPage() {
               Give your students the tools to learn technology by doing.
             </p>
             <div className="mt-6">
-              <Button asChild variant="outline" className="min-h-11">
+              <Button asChild variant="secondary">
                 <Link to="/contact" search={{ topic: "educator" }}>
                   Explore Educator Resources
                   <ArrowRight aria-hidden="true" />

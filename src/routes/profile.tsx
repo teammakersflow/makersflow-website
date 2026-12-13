@@ -2,7 +2,16 @@ import { useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, MoreVertical, Mail, Trash2, X, AlertTriangle, Bookmark, Settings } from "lucide-react";
+import {
+  Loader2,
+  MoreVertical,
+  Mail,
+  Trash2,
+  X,
+  AlertTriangle,
+  Bookmark,
+  Settings,
+} from "lucide-react";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import {
   AccountTab,
@@ -50,12 +59,12 @@ function ProfileMenu() {
 
   const menuItems = [
     {
-      icon: <Mail className="h-5 w-5 text-primary" />,
+      icon: <Mail className="h-5 w-5 text-teal" />,
       label: "Support",
       onClick: handleSupport,
     },
     {
-      icon: <Bookmark className="h-5 w-5 text-amber-500" />,
+      icon: <Bookmark className="h-5 w-5 text-butter-ink" />,
       label: "Saved Items",
       onClick: () => navigate({ to: "/favorites" }),
     },
@@ -81,6 +90,15 @@ function ProfileMenu() {
   );
 }
 
+function initials(name: string) {
+  return name
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 function ProfilePage() {
   const { user, loading: authLoading } = useRequireAuth();
@@ -94,10 +112,10 @@ function ProfilePage() {
 
   if (!user || authLoading || profileQ.isLoading) {
     return (
-      <div className="flex min-h-screen w-full bg-background">
+      <div className="flex min-h-screen w-full flex-col bg-background md:flex-row">
         <AppSidebar />
         <div className="grid flex-1 place-items-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <Loader2 className="h-[32px] w-[32px] animate-spin text-teal" />
         </div>
       </div>
     );
@@ -122,43 +140,74 @@ function ProfilePage() {
       (Array.isArray(user.identities) && user.identities.some((i) => i.provider === "google")));
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="flex min-h-screen w-full flex-col bg-background md:flex-row">
       <AppSidebar />
-      <main className="flex-1">
-        <div className="mx-auto max-w-4xl px-4 py-6 md:px-8 md:py-10">
-          {/* Header — decorative element removed, 3-dots added */}
-          <header className="mb-6 flex items-start justify-between gap-4">
-            <div>
-              <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
-                Your profile
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Manage your personal info, notifications and security.
-              </p>
+      <main className="min-w-0 flex-1 pb-24 md:pb-0">
+        <div className="mx-auto max-w-[1040px] px-4 py-6 sm:px-6 lg:py-10">
+          {/* Mint header: who you are, at a glance */}
+          <header className="relative flex flex-col gap-5 rounded-[24px] border-2 border-navy bg-mint p-6 dark:border-line dark:bg-mint/10 sm:flex-row sm:items-center">
+            <div className="grid h-[88px] w-[88px] shrink-0 place-items-center overflow-hidden rounded-full border-2 border-navy bg-turquoise font-display text-3xl font-semibold text-navy">
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                initials(profile.full_name ?? profile.email ?? "M")
+              )}
             </div>
-            <ProfileMenu />
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">
+                {profile.full_name || "Your profile"}
+              </h1>
+              {profile.email && <p className="mt-0.5 text-[15px] text-slate">{profile.email}</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {profile.grade && (
+                  <span className="rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-foreground">
+                    {profile.grade}
+                  </span>
+                )}
+                {profile.school && (
+                  <span className="rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-foreground">
+                    {profile.school}
+                  </span>
+                )}
+                {isGoogle && (
+                  <span className="rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-foreground">
+                    Signed in with Google
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="absolute right-4 top-4 sm:static">
+              <ProfileMenu />
+            </div>
           </header>
 
-          <div className="flex gap-1 overflow-x-auto border-b border-border">
+          <div
+            role="tablist"
+            aria-label="Profile sections"
+            className="mt-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-cloud p-1.5"
+          >
             {TABS.map((t) => {
               const active = tab === t.key;
               return (
                 <button
                   key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setTab(t.key)}
                   className={cn(
-                    "relative shrink-0 px-4 py-3 text-sm font-medium transition-colors sm:px-5",
-                    active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                    "focus-ring relative min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors",
+                    active ? "text-white dark:text-navy" : "text-foreground hover:bg-card",
                   )}
                 >
-                  {t.label}
                   {active && (
                     <motion.span
-                      layoutId="profile-tab-underline"
-                      className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-primary to-primary-light"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      layoutId="profile-tab-pill"
+                      className="absolute inset-0 rounded-full bg-navy dark:bg-turquoise"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
+                  <span className="relative">{t.label}</span>
                 </button>
               );
             })}

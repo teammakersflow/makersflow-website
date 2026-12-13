@@ -49,7 +49,12 @@ export const Route = createFileRoute("/course/$id")({
 
 function CourseDetailPage() {
   const { id } = Route.useParams();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  // The server renders without a user. Wait until the page runs in the browser
+  // before choosing sidebar or Header, or React keeps the server layout.
+  const mounted = useMounted();
+  const signedIn = mounted && !loading && !!user;
+  const signedOut = mounted && !loading && !user;
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<TabKey>("overview");
@@ -191,7 +196,7 @@ function CourseDetailPage() {
   if (courseQ.isLoading) {
     return (
       <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
+        {signedIn && <AppSidebar />}
         <div className="grid flex-1 place-items-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-teal" />
         </div>
@@ -202,7 +207,7 @@ function CourseDetailPage() {
   if (courseQ.isError || !course) {
     return (
       <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
+        {signedIn && <AppSidebar />}
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
           <h2 className="text-2xl font-bold mb-2 text-foreground">Course Not Found</h2>
           <p className="text-muted-foreground mb-6 max-w-md">
@@ -216,16 +221,16 @@ function CourseDetailPage() {
 
   return (
     <div className="flex min-h-screen w-full bg-background">
-      {user && <AppSidebar />}
+      {signedIn && <AppSidebar />}
       <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
-        {!user && <Header />}
+        {signedOut && <Header />}
         <StickyEnrollBar
           course={course}
           enrolled={enrolled}
           enrolling={enrolling}
           onEnroll={handleEnroll}
           show={showSticky}
-          offset={!user}
+          offset={signedOut}
         />
         <CourseHero
           course={course}
@@ -284,8 +289,14 @@ function CourseDetailPage() {
             </aside>
           </div>
         </main>
-        {!user && <Footer />}
+        {signedOut && <Footer />}
       </div>
     </div>
   );
+}
+
+function useMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
 }

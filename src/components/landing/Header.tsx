@@ -13,14 +13,14 @@ const NAV = [
   { to: "/about", label: "About Us" },
 ] as const;
 
-/** Theme switch. Developer B owns dark mode; swap this for the shared hook when it lands. */
+/** Theme button. Uses the same "makersflow_theme" setting as ThemeToggle (Developer B). */
 function useTheme() {
   const [dark, setDark] = useState(false);
   useEffect(() => { setDark(document.documentElement.classList.contains("dark")); }, []);
   const toggle = () => {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
-    try { localStorage.setItem("mf-theme", next ? "dark" : "light"); } catch {}
+    try { localStorage.setItem("makersflow_theme", next ? "dark" : "light"); } catch {}
     setDark(next);
   };
   return { dark, toggle };

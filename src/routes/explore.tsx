@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { LayoutGrid, List } from "lucide-react";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
+import { AppSidebar } from "@/components/dashboard/AppSidebar";
+import { useAuth } from "@/integrations/supabase/auth";
 import { SearchHero } from "@/components/explore/SearchHero";
 import { CategoryChips } from "@/components/explore/CategoryChips";
 import { SortDropdown } from "@/components/explore/SortDropdown";
@@ -27,6 +29,12 @@ export const Route = createFileRoute("/explore")({
 });
 
 function ExplorePage() {
+  const { user, loading } = useAuth();
+  // Server renders without a user; choose sidebar or Header only in the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const ready = mounted && !loading;
+  const signedIn = ready && !!user;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category>("All");
   const [sort, setSort] = useState<SortValue>("popular");
@@ -53,10 +61,10 @@ function ExplorePage() {
 
 
   return (
-    <div className="min-h-screen w-full bg-background">
-      <Header />
+    <div className={signedIn ? "flex min-h-screen w-full flex-col bg-background md:flex-row" : "min-h-screen w-full bg-background"}>
+      {!ready ? null : signedIn ? <AppSidebar /> : <Header />}
 
-      <main className="mx-auto w-full max-w-[1296px] space-y-8 px-6 pb-32 pt-8 md:pb-28">
+      <main className="mx-auto w-full min-w-0 flex-1 max-w-[1296px] space-y-8 px-6 pb-32 pt-8 md:pb-28">
         <SearchHero
           value={search}
           onChange={(v) => {
@@ -171,7 +179,7 @@ function ExplorePage() {
         )}
       </main>
 
-      <Footer />
+      {ready && !signedIn && <Footer />}
     </div>
   );
 

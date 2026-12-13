@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -59,19 +59,31 @@ const MAX_QTY = 9;
 
 function PageShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  // The server renders without a user. Wait until the page is running in the
+  // browser before switching layout, or React keeps the server's class and
+  // the page ends up below the sidebar.
+  const mounted = useMounted();
+  const ready = mounted && !loading;
+  const signedIn = ready && !!user;
   return (
     <div
       className={
-        user
+        signedIn
           ? "flex min-h-screen w-full flex-col bg-background md:flex-row"
           : "min-h-screen w-full bg-background"
       }
     >
-      {loading ? null : user ? <AppSidebar /> : <Header />}
+      {!ready ? null : signedIn ? <AppSidebar /> : <Header />}
       <main className="min-w-0 flex-1 overflow-x-hidden">{children}</main>
-      {!loading && !user && <Footer />}
+      {ready && !signedIn && <Footer />}
     </div>
   );
+}
+
+function useMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
 }
 
 function ProductDetailPage() {

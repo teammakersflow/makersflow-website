@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Package, X, BookOpen, Truck, ShieldCheck } from "lucide-react";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
@@ -65,6 +65,12 @@ function StorePage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("default");
   const [quickView, setQuickView] = useState<Product | null>(null);
   const { user, loading } = useAuth();
+  // The server renders without a user: switch layout only once the page runs
+  // in the browser, or React keeps the server's class (page below the sidebar).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const ready = mounted && !loading;
+  const signedIn = ready && !!user;
 
   const productsQ = useQuery({
     queryKey: ["store", "products"],
@@ -115,12 +121,12 @@ function StorePage() {
   return (
     <div
       className={
-        user
+        signedIn
           ? "flex min-h-screen w-full flex-col bg-background md:flex-row"
           : "min-h-screen w-full bg-background"
       }
     >
-      {loading ? null : user ? <AppSidebar /> : <Header />}
+      {!ready ? null : signedIn ? <AppSidebar /> : <Header />}
 
       <main className="min-w-0 flex-1 overflow-x-hidden">
         {/* ── Peach header ─────────────────────────────────────────── */}
@@ -324,7 +330,7 @@ function StorePage() {
         </div>
       </main>
 
-      {!user && <Footer />}
+      {ready && !signedIn && <Footer />}
 
       <KitQuickView product={quickView} onOpenChange={(open) => !open && setQuickView(null)} />
     </div>

@@ -143,10 +143,11 @@ function RootComponent() {
   useEffect(() => {
     const root = document.documentElement;
     const stored = localStorage.getItem("makersflow_theme");
-    if (stored === "light") {
-      root.classList.remove("dark");
-    } else {
+    // Light mode is the MakersFlow default; dark only when the student picks it.
+    if (stored === "dark") {
       root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
     }
   }, []);
 

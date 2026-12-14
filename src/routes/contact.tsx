@@ -250,7 +250,7 @@ function ContactPage() {
                     <div>
                       <p className="font-semibold text-foreground">Email Us</p>
                       <a
-                        href="mailto:contact@edodwaja.com"
+                        href="mailto:[contact@edodwaja.com]"
                         className="text-muted-foreground hover:text-primary transition-colors mt-0.5 block"
                       >
                         contact@edodwaja.com

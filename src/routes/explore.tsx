@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { LayoutGrid, List } from "lucide-react";
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
-import { AppSidebar } from "@/components/dashboard/AppSidebar";
-import { useAuth } from "@/integrations/supabase/auth";
 import { SearchHero } from "@/components/explore/SearchHero";
 import { CategoryChips } from "@/components/explore/CategoryChips";
 import { SortDropdown } from "@/components/explore/SortDropdown";
@@ -18,7 +16,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/explore")({
   head: () => ({
     meta: [
-      { title: "Courses | MakersFlow" },
+      { title: "Explore Courses — MakersFlow" },
       {
         name: "description",
         content: "Browse hands-on courses in Robotics, AI, Electronics, IoT and Programming.",
@@ -29,12 +27,6 @@ export const Route = createFileRoute("/explore")({
 });
 
 function ExplorePage() {
-  const { user, loading } = useAuth();
-  // Server renders without a user; choose sidebar or Header only in the browser.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const ready = mounted && !loading;
-  const signedIn = ready && !!user;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<Category>("All");
   const [sort, setSort] = useState<SortValue>("popular");
@@ -61,10 +53,10 @@ function ExplorePage() {
 
 
   return (
-    <div className={signedIn ? "flex min-h-screen w-full flex-col bg-background md:flex-row" : "min-h-screen w-full bg-background"}>
-      {!ready ? null : signedIn ? <AppSidebar /> : <Header />}
+    <div className="min-h-screen w-full bg-background">
+      <Header />
 
-      <main className="mx-auto w-full min-w-0 flex-1 max-w-[1296px] space-y-8 px-6 pb-32 pt-8 md:pb-28">
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <SearchHero
           value={search}
           onChange={(v) => {
@@ -89,7 +81,7 @@ function ExplorePage() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 4 }}
-                className="text-sm font-semibold text-slate"
+                className="text-xs font-semibold text-muted-foreground"
               >
                 {isLoading
                   ? "Loading…"
@@ -97,15 +89,15 @@ function ExplorePage() {
               </motion.span>
             </AnimatePresence>
 
-            <div className="flex items-center rounded-full border-2 border-navy bg-card p-1">
+            <div className="flex items-center rounded-xl border border-border bg-card p-1">
               <button
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid view"
                 aria-pressed={viewMode === "grid"}
                 className={cn(
-                  "grid size-9 place-items-center rounded-full transition-colors",
+                  "grid h-7 w-7 place-items-center rounded-lg transition-colors",
                   viewMode === "grid"
-                    ? "bg-navy text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -116,9 +108,9 @@ function ExplorePage() {
                 aria-label="List view"
                 aria-pressed={viewMode === "list"}
                 className={cn(
-                  "grid size-9 place-items-center rounded-full transition-colors",
+                  "grid h-7 w-7 place-items-center rounded-lg transition-colors",
                   viewMode === "list"
-                    ? "bg-navy text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -133,7 +125,7 @@ function ExplorePage() {
         {isLoading ? (
           <div
             className={cn(
-              "grid gap-6",
+              "grid gap-5",
               viewMode === "grid"
                 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                 : "grid-cols-1 sm:grid-cols-2",
@@ -150,7 +142,7 @@ function ExplorePage() {
             <motion.div
               layout
               className={cn(
-                "grid gap-6",
+                "grid gap-5",
                 viewMode === "grid"
                   ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
                   : "grid-cols-1 sm:grid-cols-2",
@@ -169,7 +161,7 @@ function ExplorePage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setVisible((v) => v + 12)}
-                  className="min-h-11 rounded-full border-2 border-navy bg-card px-8 font-display font-semibold shadow-btn btn-press"
+                  className="rounded-full border border-border bg-card px-8 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-shadow hover:shadow-[var(--shadow-elegant)] hover:border-primary/30 hover:text-primary"
                 >
                   Load more courses
                 </motion.button>
@@ -179,7 +171,7 @@ function ExplorePage() {
         )}
       </main>
 
-      {ready && !signedIn && <Footer />}
+      <Footer />
     </div>
   );
 

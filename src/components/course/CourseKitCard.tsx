@@ -37,14 +37,14 @@ async function fetchCourseKit(courseId: string): Promise<CourseKitView> {
 function ItemImage({ src, alt }: { src: string | null; alt: string }) {
   const [broken, setBroken] = useState(false);
   if (!src || broken) {
-    return <div className="size-12 shrink-0 rounded-xl border-2 border-line bg-cloud" aria-hidden />;
+    return <div className="h-12 w-12 shrink-0 rounded-md bg-muted" aria-hidden />;
   }
   return (
     <img
       src={src}
       alt={alt}
       onError={() => setBroken(true)}
-      className="size-12 shrink-0 rounded-xl border-2 border-line object-cover"
+      className="h-12 w-12 shrink-0 rounded-md object-cover"
       loading="lazy"
     />
   );
@@ -91,17 +91,17 @@ export function CourseKitCard({ courseId }: { courseId: string }) {
   };
 
   return (
-    <div className="sticker p-5 md:p-6">
+    <div className="mt-4 rounded-xl border bg-card p-5 shadow-sm">
       <span
-        className={`inline-block rounded-full border-2 border-navy px-3 py-1 text-xs font-semibold ${
-          included ? "bg-sprout text-sprout-ink" : "bg-butter text-butter-ink"
+        className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
+          included ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"
         }`}
       >
         {included ? "Kit included with course" : "Kit sold separately"}
       </span>
 
-      <h3 className="mt-3 text-xl font-semibold">{kit.name}</h3>
-      {kit.description && <p className="mt-1 text-sm text-body-slate dark:text-muted-foreground">{kit.description}</p>}
+      <h3 className="mt-3 text-base font-semibold">{kit.name}</h3>
+      {kit.description && <p className="mt-1 text-sm text-muted-foreground">{kit.description}</p>}
 
       <ul className="mt-4 space-y-3">
         {kit.items.map((item) => (
@@ -115,7 +115,7 @@ export function CourseKitCard({ courseId }: { courseId: string }) {
               </p>
             </div>
             {!item.available && (
-              <span className="rounded-full bg-peach px-2 py-0.5 text-xs font-semibold text-peach-ink">Out of stock</span>
+              <span className="text-xs font-medium text-red-600">Out of stock</span>
             )}
           </li>
         ))}
@@ -126,7 +126,7 @@ export function CourseKitCard({ courseId }: { courseId: string }) {
           type="button"
           onClick={addKitToCart}
           disabled={adding || !kit.all_available}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-navy bg-orange px-5 font-display font-semibold text-navy shadow-btn btn-press disabled:cursor-not-allowed disabled:border-line disabled:bg-cloud disabled:text-slate disabled:shadow-none"
+          className="mt-4 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {!kit.all_available
             ? "Kit currently unavailable"
@@ -142,7 +142,7 @@ export function CourseKitCard({ courseId }: { courseId: string }) {
           : "This course is free, but the kit isn't included. Add it to your cart to buy it separately."}
       </p>
       {!kit.all_available && (
-        <p className="mt-2 text-xs text-peach-ink">Some kit items are currently out of stock.</p>
+        <p className="mt-2 text-xs text-red-600">Some kit items are currently out of stock.</p>
       )}
     </div>
   );

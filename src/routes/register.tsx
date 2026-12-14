@@ -9,7 +9,6 @@ import { FloatingField } from "@/components/auth/FloatingField";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { PasswordStrength } from "@/components/auth/PasswordStrength";
 import { AuthLegalModal } from "@/components/auth/AuthLegalModal";
 import { useAuthContext } from "@/context/AuthContext";
 import { customAuthService } from "@/lib/auth/customAuthService";
@@ -309,7 +308,6 @@ function RegisterPage() {
           onChange={update("password")}
           error={errors.password}
         />
-        <PasswordStrength pwd={values.password} />
         <PasswordRequirements pwd={values.password} />
         <div className="grid grid-cols-2 gap-3">
           <FloatingField

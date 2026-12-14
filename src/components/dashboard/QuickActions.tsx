@@ -2,43 +2,42 @@ import { motion } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { Compass, LineChart, ShoppingBag, GraduationCap } from "lucide-react";
 
-/* MakersFlow redesign 2026 — quick links as tinted tiles. */
 const ACTIONS = [
   {
-    label: "Find a course",
+    label: "Explore Courses",
     icon: Compass,
     to: "/explore",
-    tint: "bg-mint text-mint-ink",
-    desc: "Browse all courses",
+    color: "bg-primary/10 text-primary hover:bg-primary/20",
+    desc: "Find new courses",
   },
   {
-    label: "My courses",
+    label: "My Learning",
     icon: GraduationCap,
     to: "/my-learning",
-    tint: "bg-ice text-ice-ink",
-    desc: "Pick up where you left off",
+    color: "bg-accent/10 text-accent hover:bg-accent/20",
+    desc: "Continue courses",
   },
   {
     label: "Progress",
     icon: LineChart,
     to: "/progress",
-    tint: "bg-sprout text-sprout-ink",
-    desc: "Stats and certificates",
+    color: "bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20",
+    desc: "View your stats",
   },
   {
-    label: "Kits",
+    label: "Store",
     icon: ShoppingBag,
     to: "/store",
-    tint: "bg-peach text-peach-ink",
-    desc: "Parts for your projects",
+    color: "bg-purple-500/10 text-purple-600 hover:bg-purple-500/20",
+    desc: "Browse kits",
   },
 ];
 
 export function QuickActions() {
   return (
     <section>
-      <h2 className="mb-4 font-display text-2xl font-semibold text-foreground">Quick links</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+      <h2 className="mb-3 font-display text-base font-bold text-foreground">Quick Actions</h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {ACTIONS.map((a, i) => {
           const Icon = a.icon;
           return (
@@ -46,21 +45,20 @@ export function QuickActions() {
               key={a.to}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
+              transition={{ duration: 0.35, delay: i * 0.06 }}
+              whileHover={{ y: -2 }}
             >
               <Link
                 to={a.to}
-                className="focus-ring sticker-hover flex h-full flex-col gap-3 rounded-[20px] border-2 border-navy bg-card p-4 shadow-sticker dark:border-line"
+                className={`flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 text-center transition-all hover:border-transparent hover:shadow-md ${a.color}`}
               >
-                <span className={`grid h-11 w-11 place-items-center rounded-xl ${a.tint}`}>
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                <span>
-                  <span className="block font-display text-lg font-semibold text-foreground">
-                    {a.label}
-                  </span>
-                  <span className="block text-sm text-slate">{a.desc}</span>
-                </span>
+                <div className={`grid h-11 w-11 place-items-center rounded-xl ${a.color}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-display text-sm font-semibold">{a.label}</p>
+                  <p className="text-[11px] text-muted-foreground">{a.desc}</p>
+                </div>
               </Link>
             </motion.div>
           );

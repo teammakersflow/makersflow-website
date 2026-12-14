@@ -1,32 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShoppingCart } from "lucide-react";
-import { useAuth } from "@/integrations/supabase/auth";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
-/**
- * Cart button with the item count.
- * `floating`: stays fixed at the top right while the page scrolls (used on the
- * Kits pages when signed in, where there is no sticky header with a cart).
- * On phones it sits inside the fixed top bar, to the left of the menu button.
- */
-export function CartIcon({
-  className,
-  floating = false,
-}: {
-  className?: string;
-  floating?: boolean;
-}) {
+export function CartIcon({ className }: { className?: string }) {
   const { count, cartIconRef, bump } = useCart();
   const localRef = useRef<HTMLAnchorElement | null>(null);
   const [animate, setAnimate] = useState(false);
-  // Logged out: the cart button goes to login, then back to the cart.
-  // Decided only after mount, so the server and first client render agree.
-  const { user, loading } = useAuth();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const signedOut = mounted && !loading && !user;
 
   useEffect(() => {
     cartIconRef.current = localRef.current;
@@ -47,15 +28,11 @@ export function CartIcon({
   return (
     <Link
       ref={localRef}
-      {...(signedOut
-        ? { to: "/login" as const, search: { redirect: "/checkout" } }
-        : { to: "/checkout" as const })}
+      to="/checkout"
       aria-label={`Cart (${count} item${count !== 1 ? "s" : ""})`}
       className={cn(
         "relative grid h-11 w-11 place-items-center rounded-xl border border-border bg-card text-foreground transition-all hover:bg-secondary hover:border-primary/30",
         count > 0 && "border-primary/25 bg-primary/5",
-        floating &&
-          "fixed right-[72px] top-[10px] z-[41] border-2 border-navy bg-card hover:bg-card md:right-6 md:top-6 md:z-30 md:shadow-sticker dark:border-line",
         className,
       )}
     >

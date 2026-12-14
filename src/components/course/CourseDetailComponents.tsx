@@ -5,60 +5,96 @@ import { Star, Users, Clock, BarChart3, ArrowLeft, CheckCircle2, XCircle } from 
 import { toast } from "sonner";
 import { CurriculumAccordion } from "@/components/course/CurriculumAccordion";
 import { type CourseDetail, type Module, type Review, submitCourseReview, fetchMyCourseReview } from "@/lib/explore-data";
+import { ImageCarousel } from "@/components/common/ImageCarousel";
 import Folder from "@/components/Folder";
 import { apiClient } from "@/lib/auth/apiClient";
 import { courseService } from "@/lib/courseService";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
-const LEVEL_TINT: Record<string, string> = {
-  beginner: "bg-sprout text-sprout-ink",
-  intermediate: "bg-butter text-butter-ink",
-  advanced: "bg-peach text-peach-ink",
-};
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// ─── Stat ─────────────────────────────────────────────────────────────────────
 
-export function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+export function Stat({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
   return (
-    <div className="sticker flex items-center gap-3 p-4">
-      <span className="grid size-11 place-items-center rounded-2xl border-2 border-navy bg-mint text-mint-ink">{icon}</span>
-      <div>
-        <p className="text-sm text-slate">{label}</p>
-        <p className="font-display text-lg font-semibold">{value}</p>
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-3">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+          {icon}
+        </span>
+        <div>
+          <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+          <p className="font-display text-lg font-bold text-foreground">{value}</p>
+        </div>
       </div>
     </div>
   );
 }
 
+// ─── SkeletonRows ─────────────────────────────────────────────────────────────
+
 export function SkeletonRows() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-16 animate-pulse rounded-[20px] border-2 border-line bg-cloud" />
+        <div key={i} className="h-16 animate-pulse rounded-2xl bg-card" />
       ))}
     </div>
   );
 }
 
+// ─── StickyEnrollBar ──────────────────────────────────────────────────────────
+
 export function StickyEnrollBar({
-  course, enrolled, enrolling, onEnroll, show, offset = false,
-}: { course: CourseDetail; enrolled: boolean; enrolling: boolean; onEnroll: () => void; show: boolean; offset?: boolean }) {
-  const free = course.is_free || course.price === 0;
+  course,
+  enrolled,
+  enrolling,
+  onEnroll,
+  show,
+}: {
+  course: CourseDetail;
+  enrolled: boolean;
+  enrolling: boolean;
+  onEnroll: () => void;
+  show: boolean;
+}) {
   return (
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{ y: -20, opacity: 0 }}
+          initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -20, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className={cn("sticky z-20 border-b-2 border-navy bg-card", offset ? "top-16" : "top-0")}
+          exit={{ y: -80, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+          className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur"
         >
-          <div className="mx-auto flex w-full max-w-[1296px] items-center justify-between gap-4 px-6 py-3">
-            <p className="truncate font-display text-base font-semibold">{course.title}</p>
-            <Button onClick={onEnroll} disabled={enrolling} size="sm" className="shrink-0">
-              {enrolled ? "Continue learning" : free ? "Enroll for free" : `Enroll · ₹${(course.price ?? 0).toLocaleString("en-IN")}`}
-            </Button>
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-semibold text-foreground sm:text-base">
+                {course.title}
+              </p>
+              <p className="hidden text-xs text-muted-foreground sm:block">
+                {course.instructor_name} ·{" "}
+                <Star className="-mt-0.5 inline h-3 w-3 fill-accent text-accent" />{" "}
+                {course.rating?.toFixed(1) ?? "—"}
+              </p>
+            </div>
+            <button
+              onClick={onEnroll}
+              disabled={enrolling || enrolled}
+              className="shrink-0 rounded-full bg-gradient-to-r from-primary to-primary-light px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow-primary)] transition-transform hover:scale-105 disabled:opacity-70"
+            >
+              {enrolled
+                ? "Enrolled"
+                : course.is_free || course.price === 0
+                  ? "Enroll Free"
+                  : `Enroll · ₹${course.price ?? 0}`}
+            </button>
           </div>
         </motion.div>
       )}
@@ -66,43 +102,101 @@ export function StickyEnrollBar({
   );
 }
 
+// ─── CourseHero ───────────────────────────────────────────────────────────────
+
 export function CourseHero({
-  course, onBack, onSelectReviewsTab,
-}: { course: CourseDetail; onBack: () => void; onSelectReviewsTab?: () => void }) {
-  const lvl = course.level?.toLowerCase() ?? "";
-  const reviews = course.total_reviews ?? 0;
+  course,
+  onBack,
+  onSelectReviewsTab,
+}: {
+  course: CourseDetail;
+  onBack: () => void;
+  onSelectReviewsTab?: () => void;
+}) {
   return (
-    <section className="mx-auto w-full max-w-[1296px] px-6 pt-6">
-      <button onClick={onBack} className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full font-display text-sm font-semibold text-teal hover:underline focus-visible:outline-3 focus-visible:outline-teal">
-        <ArrowLeft className="size-4" aria-hidden /> Back to Courses
-      </button>
-      <div className="grid items-center gap-8 rounded-[24px] border-2 border-navy bg-mint p-6 shadow-sticker dark:bg-card md:p-10 lg:grid-cols-[1fr_420px]">
-        <div>
-          <div className="flex flex-wrap gap-2">
-            {course.category && <span className="rounded-full border-2 border-navy bg-card px-3 py-1 text-xs font-semibold">{course.category}</span>}
-            {lvl && <span className={cn("rounded-full border-2 border-navy px-3 py-1 text-xs font-semibold", LEVEL_TINT[lvl] ?? "bg-card")}>{cap(lvl)}</span>}
-          </div>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">{course.title}</h1>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-body-slate dark:text-muted-foreground">
-            
-            {reviews > 0 && course.rating != null && (
-              <button type="button" onClick={onSelectReviewsTab} className="inline-flex min-h-11 items-center gap-1.5 rounded-full hover:underline focus-visible:outline-3 focus-visible:outline-teal">
-                <Star className="size-4 fill-sunshine text-sunshine" aria-hidden />
-                <strong className="text-foreground">{course.rating.toFixed(1)}</strong> ({reviews} {reviews === 1 ? "review" : "reviews"})
+    <section
+      className="relative overflow-hidden"
+      style={
+        course.thumbnail_url
+          ? {
+              backgroundImage: `url(${course.thumbnail_url})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }
+          : undefined
+      }
+    >
+      {!course.thumbnail_url && (
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-dark via-primary to-accent" />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-tr from-foreground/85 via-foreground/65 to-foreground/40" />
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-10 lg:py-20">
+        <button
+          onClick={onBack}
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-white/80 hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to catalog
+        </button>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px] items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              {course.category && (
+                <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+                  {course.category}
+                </span>
+              )}
+              {course.level && (
+                <span className="rounded-full bg-accent/30 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur">
+                  {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
+                </span>
+              )}
+            </div>
+            <h1
+              className="mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl"
+              style={{ textShadow: "0 2px 20px rgba(0,0,0,0.8)" }}
+            >
+              {course.title}
+            </h1>
+            <div className="mt-5 inline-flex flex-wrap items-center gap-3 rounded-full bg-slate-900/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-xl border border-slate-700/80 shadow-2xl">
+              {course.instructor_name && (
+                <span className="text-slate-200">
+                  by <span className="font-bold text-white">{course.instructor_name}</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={onSelectReviewsTab}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 transition-all text-left border border-white/15"
+                title="View reviews"
+              >
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400 shrink-0" />
+                <span className="font-extrabold text-white">{course.rating?.toFixed(1) ?? "—"}</span>
+                <span className="text-slate-200 font-medium">({course.total_reviews ?? 0} reviews)</span>
               </button>
-            )}
-            {course.enrolled_count > 0 && (<span className="inline-flex items-center gap-1.5">
-              <Users className="size-4" aria-hidden />
-              {course.enrolled_count > 0 ? `${course.enrolled_count.toLocaleString("en-IN")} enrolled` : "Be the first to enroll"}
-            </span>)}
-            {course.duration_hours != null && (
-              <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {course.duration_hours}h total</span>
-            )}
+              <span className="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+                <Users className="h-4 w-4 text-slate-300 shrink-0" />
+                {course.enrolled_count > 0
+                  ? `${course.enrolled_count.toLocaleString()} enrolled`
+                  : "Be the first to enroll"}
+              </span>
+              {course.duration_hours != null && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-4 w-4" />
+                  {course.duration_hours}h total
+                </span>
+              )}
+            </div>
           </div>
+          {course.thumbnail_url && (
+            <div className="hidden lg:block">
+              <ImageCarousel
+                images={[course.thumbnail_url]}
+                alt={course.title}
+                aspectRatio="wide"
+              />
+            </div>
+          )}
         </div>
-        {course.thumbnail_url && (
-          <img src={course.thumbnail_url} alt="" className="aspect-video w-full rounded-[20px] border-2 border-navy object-cover shadow-sticker" />
-        )}
       </div>
     </section>
   );
@@ -207,15 +301,15 @@ export function OverviewTab({
               : "All levels"
           }
         />
-        {course.enrolled_count > 0 && (<Stat
+        <Stat
           icon={<Users className="h-5 w-5" />}
           label="Enrolled"
           value={course.enrolled_count > 0 ? course.enrolled_count.toLocaleString() : "—"}
-        />)}
+        />
       </div>
 
       {/* 3D Interactive Project Folder */}
-      <div className="sticker/60 p-4 backdrop-blur-md">
+      <div className="rounded-2xl border border-border bg-card/60 p-4 backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-center gap-4">
           {/* Folder wrapper — tooltip shown on hover when empty */}
           <FolderWithTooltip isEmpty={resourceTitles.length === 0}>
@@ -239,7 +333,7 @@ export function OverviewTab({
                 {resourceTitles.slice(0, 6).map((name: string) => (
                   <li
                     key={name}
-                    className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-mint-ink"
+                    className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
                   >
                     {name}
                   </li>
@@ -250,22 +344,37 @@ export function OverviewTab({
         </div>
       </div>
 
+
+      <div>
+        <h3 className="font-display text-lg font-bold text-foreground">What you'll learn</h3>
+        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {course.what_you_will_learn.map((w) => (
+            <li
+              key={w}
+              className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground"
+            >
+              • {w}
+            </li>
+          ))}
+        </ul>
+      </div>
+
       {/* Student Reviews Preview Banner */}
-      <div className="sticker p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="rounded-2xl border border-border bg-card p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <h3 className="font-display text-base font-bold text-foreground flex items-center gap-2">
-            <Star className="h-5 w-5 fill-sunshine text-sunshine" />
+            <Star className="h-5 w-5 fill-accent text-accent" />
             Student Reviews &amp; Rating ({course.rating?.toFixed(1) ?? "—"})
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {course.total_reviews ?? 0} {course.total_reviews === 1 ? "review" : "reviews"} from enrolled makers. Read feedback or submit your own review!
+            {course.total_reviews ?? 0} reviews from enrolled makers. Read feedback or submit your own review!
           </p>
         </div>
         {onSelectReviewsTab && (
           <button
             type="button"
             onClick={onSelectReviewsTab}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-navy bg-orange px-5 font-display text-sm font-semibold text-navy shadow-btn btn-press"
+            className="shrink-0 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary/90 transition-all shadow-sm"
           >
             Read &amp; Write Reviews →
           </button>
@@ -310,7 +419,7 @@ export function ReviewSubmissionForm({
 
   if (!userId || !enrolled) {
     return (
-      <div className="sticker p-5 text-center">
+      <div className="rounded-2xl border border-border bg-card p-5 text-center">
         <p className="text-sm font-medium text-muted-foreground">
           Enroll in this course to leave a review
         </p>
@@ -336,7 +445,7 @@ export function ReviewSubmissionForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="sticker p-6 space-y-4">
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h4 className="font-display text-base font-bold text-foreground">
           {myReview ? "Your Review" : "Write a Review"}
@@ -345,10 +454,10 @@ export function ReviewSubmissionForm({
           <div
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
               myReview.status === "approved"
-                ? "bg-sprout text-sprout-ink"
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                 : myReview.status === "rejected"
-                ? "bg-peach text-peach-ink"
-                : "bg-butter text-butter-ink"
+                ? "bg-destructive/10 text-destructive"
+                : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
             }`}
           >
             {myReview.status === "approved" && (
@@ -374,7 +483,7 @@ export function ReviewSubmissionForm({
       </div>
 
       {myReview?.status === "pending" && (
-        <div className="rounded-2xl bg-butter p-3 text-sm text-butter-ink">
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-300">
           ⏳ Your review has been submitted and is currently awaiting approval from an admin before appearing publicly.
         </div>
       )}
@@ -389,13 +498,11 @@ export function ReviewSubmissionForm({
               key={star}
               type="button"
               onClick={() => setRating(star)}
-              aria-label={`${star} star${star > 1 ? "s" : ""}`}
-              aria-pressed={star <= rating}
-              className="grid size-11 place-items-center rounded-full focus-visible:outline-3 focus-visible:outline-teal"
+              className="p-1 hover:scale-110 transition-transform"
             >
               <Star
                 className={`h-6 w-6 ${
-                  star <= rating ? "fill-sunshine text-sunshine" : "text-muted-foreground/30"
+                  star <= rating ? "fill-accent text-accent" : "text-muted-foreground/30"
                 }`}
               />
             </button>
@@ -411,13 +518,13 @@ export function ReviewSubmissionForm({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder="What did you learn? How was the course structure?"
-          className="w-full rounded-2xl border-2 border-navy bg-card p-3 text-sm input-ring"
+          className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
         />
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-11 items-center rounded-full border-2 border-navy bg-orange px-6 font-display font-semibold text-navy shadow-btn btn-press disabled:cursor-not-allowed disabled:border-line disabled:bg-cloud disabled:text-slate disabled:shadow-none"
+        className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-all"
       >
         {submitting ? "Submitting..." : myReview ? "Update Review" : "Submit Review"}
       </button>
@@ -452,8 +559,8 @@ export function ReviewsTab({
       )}
 
       {(!reviews || reviews.length === 0) ? (
-        <div className="sticker p-12 text-center">
-          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-butter text-butter-ink">
+        <div className="rounded-2xl border border-border bg-card p-12 text-center">
+          <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-secondary">
             <Star className="h-6 w-6 text-muted-foreground" />
           </div>
           <h3 className="font-display text-lg font-semibold text-foreground">No reviews yet</h3>
@@ -464,10 +571,10 @@ export function ReviewsTab({
       ) : (
         <div className="space-y-4">
           {reviews.map((r) => (
-            <article key={r.id} className="sticker p-5">
+            <article key={r.id} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="grid size-10 place-items-center rounded-full border-2 border-navy bg-ice font-display text-sm font-bold text-ice-ink">
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-primary to-accent font-display text-sm font-bold text-white">
                     {(r.user_name ?? "A").slice(0, 1)}
                   </div>
                   <div>
@@ -485,7 +592,7 @@ export function ReviewsTab({
                       key={i}
                       className={
                         i < r.rating
-                          ? "h-4 w-4 fill-sunshine text-sunshine"
+                          ? "h-4 w-4 fill-accent text-accent"
                           : "h-4 w-4 text-muted-foreground/30"
                       }
                     />
@@ -505,16 +612,16 @@ export function ReviewsTab({
 
 export function InstructorTab({ course }: { course: CourseDetail }) {
   return (
-    <div className="sticker p-6">
+    <div className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-center gap-4">
         {course.instructor_avatar ? (
           <img
             src={course.instructor_avatar}
             alt=""
-            className="size-16 rounded-full border-2 border-navy object-cover"
+            className="h-16 w-16 rounded-full object-cover"
           />
         ) : (
-          <div className="grid size-16 place-items-center rounded-full border-2 border-navy bg-ice font-display text-xl font-bold text-ice-ink">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-primary to-accent font-display text-xl font-bold text-white">
             {(course.instructor_name ?? "E").slice(0, 1)}
           </div>
         )}

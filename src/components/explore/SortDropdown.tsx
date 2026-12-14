@@ -17,7 +17,7 @@ export function SortDropdown({
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as SortValue)}>
-      <SelectTrigger className="min-h-11 w-[180px] gap-2 rounded-full border-2 border-navy bg-card px-4 font-display text-sm font-semibold shadow-btn">
+      <SelectTrigger className="h-9 w-[160px] gap-2 rounded-xl border-border bg-card px-3 text-sm font-semibold shadow-sm">
         <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
         <SelectValue />
       </SelectTrigger>

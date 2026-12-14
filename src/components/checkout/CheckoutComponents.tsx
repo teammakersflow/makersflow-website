@@ -99,19 +99,19 @@ export function StepIndicator({ stepIndex }: { stepIndex: number }) {
 
 export function EmptyCart() {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
-      <div className="mb-4 grid h-20 w-20 place-items-center rounded-[20px] border-2 border-navy bg-peach">
-        <ShoppingBag className="h-9 w-9 text-peach-ink" aria-hidden />
+    <div className="py-10 text-center">
+      <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-full bg-secondary">
+        <ShoppingBag className="h-6 w-6 text-muted-foreground" />
       </div>
-      <h2 className="font-display text-2xl font-semibold text-foreground">Your cart is empty</h2>
-      <p className="mt-2 max-w-xs text-[15px] text-slate">
-        Pick a kit or a course and it will show up here.
+      <h3 className="font-display text-lg font-semibold text-foreground">Your cart is empty</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Add some products from the store to get started.
       </p>
       <Link
         to="/store"
-        className="focus-ring mt-6 inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-orange px-6 font-display text-base font-semibold text-navy shadow-btn btn-press"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow-primary)]"
       >
-        Browse kits
+        Browse Store
       </Link>
     </div>
   );
@@ -142,11 +142,7 @@ export function CartRow({
           />
         ) : (
           <div className="grid h-full w-full place-items-center text-primary/60">
-            {item.is_course ? (
-              <GraduationCap className="h-6 w-6" />
-            ) : (
-              <Package className="h-6 w-6" />
-            )}
+            {item.is_course ? <GraduationCap className="h-6 w-6" /> : <Package className="h-6 w-6" />}
           </div>
         )}
       </div>
@@ -711,7 +707,7 @@ export function OrderSummary({
     } catch (backendErr: any) {
       const msg = Array.isArray(backendErr?.message)
         ? backendErr.message.join(", ")
-        : backendErr?.message || "Invalid promo code";
+        : (backendErr?.message || "Invalid promo code");
       setPromo({ status: "error", message: msg });
       onCouponChange?.(0, null, null);
     } finally {
@@ -761,11 +757,7 @@ export function OrderSummary({
                     />
                   ) : (
                     <div className="grid h-full w-full place-items-center text-primary/60">
-                      {item.is_course ? (
-                        <GraduationCap className="h-5 w-5" />
-                      ) : (
-                        <Package className="h-5 w-5" />
-                      )}
+                      {item.is_course ? <GraduationCap className="h-5 w-5" /> : <Package className="h-5 w-5" />}
                     </div>
                   )}
                   {item.qty > 1 && (

@@ -2,7 +2,7 @@ import { CreditCard, Lock } from "lucide-react";
 import type { Totals } from "@/lib/checkout-totals";
 import { formatPrice } from "@/lib/store-data";
 
-/* MakersFlow redesign 2026 — final "here's exactly what you'll be charged" panel. */
+/** Final "here's exactly what you'll be charged" panel, as in the app. */
 export function PaymentSection({
   totals,
   needsDelivery,
@@ -12,58 +12,52 @@ export function PaymentSection({
 }) {
   return (
     <section id="checkout-payment" className="scroll-mt-24">
-      <h2 className="mb-4 font-display text-2xl font-semibold text-foreground">Payment</h2>
+      <h2 className="mb-3 font-display text-lg font-bold text-foreground">Payment</h2>
 
-      <div className="rounded-[20px] border-2 border-line bg-card p-5">
+      <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5 dark:bg-primary/10">
         <div className="flex items-start gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ice">
-            <CreditCard className="h-6 w-6 text-ice-ink" aria-hidden />
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15">
+            <CreditCard className="h-5 w-5 text-primary" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-lg font-semibold text-foreground">Pay with Razorpay</p>
-            <p className="text-sm text-slate">
-              A secure Razorpay window opens next. Choose any of these:
+            <p className="font-display font-bold text-foreground">Pay via Razorpay</p>
+            <p className="text-sm text-muted-foreground">
+              UPI · Debit / Credit Card · Net Banking · Wallets
             </p>
-            <ul className="mt-2 flex flex-wrap gap-2 text-[13px] font-semibold text-foreground">
-              {["UPI", "Debit / credit card", "Net banking", "Wallets"].map((m) => (
-                <li key={m} className="rounded-full bg-cloud px-3 py-1.5">
-                  {m}
-                </li>
-              ))}
-            </ul>
           </div>
-          <Lock className="h-5 w-5 shrink-0 text-sprout-ink" aria-label="Secure" />
+          <Lock className="h-4 w-4 shrink-0 text-emerald-500" />
         </div>
 
-        <dl className="mt-5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 border-t-2 border-line pt-4 text-[15px]">
-          <dt className="text-slate">Subtotal</dt>
-          <dd className="text-right font-semibold">{formatPrice(totals.subtotal)}</dd>
+        <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+          <Line label="Subtotal" value={formatPrice(totals.subtotal)} />
           {totals.discount > 0 && (
-            <>
-              <dt className="text-slate">Discount</dt>
-              <dd className="text-right font-semibold text-sprout-ink">
-                −{formatPrice(totals.discount)}
-              </dd>
-            </>
+            <Line label="Discount" value={`−${formatPrice(totals.discount)}`} />
           )}
-          <dt className="text-slate">GST</dt>
-          <dd className="text-right font-semibold">{formatPrice(totals.tax)}</dd>
+          <Line label="GST" value={formatPrice(totals.tax)} />
           {needsDelivery && (
-            <>
-              <dt className="text-slate">Delivery</dt>
-              <dd className="text-right font-semibold">
-                {totals.shippingFee === 0 ? "Free" : formatPrice(totals.shippingFee)}
-              </dd>
-            </>
+            <Line
+              label="Delivery"
+              value={totals.shippingFee === 0 ? "Free" : formatPrice(totals.shippingFee)}
+            />
           )}
-        </dl>
-        <div className="mt-3 flex items-baseline justify-between border-t-2 border-dashed border-line pt-3">
-          <span className="font-display text-lg font-semibold">You pay</span>
-          <span className="font-display text-3xl font-bold text-foreground">
-            {formatPrice(totals.total)}
-          </span>
+          <div className="h-px bg-border" />
+          <div className="flex items-center justify-between">
+            <span className="font-display font-bold text-foreground">You pay</span>
+            <span className="font-display text-xl font-bold text-primary">
+              {formatPrice(totals.total)}
+            </span>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-foreground">{value}</span>
+    </div>
   );
 }

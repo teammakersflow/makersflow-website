@@ -39,7 +39,7 @@ export const SwitchMode: FC<SwitchModeProps> = ({
             if (stored === "dark" || stored === "light") return stored === "dark";
             return document.documentElement.classList.contains("dark");
         }
-        return false;
+        return true;
     });
 
     useEffect(() => {
@@ -161,3 +161,4 @@ export const SwitchMode: FC<SwitchModeProps> = ({
         </motion.button>
     );
 };
+

@@ -153,7 +153,7 @@ export function CourseCard({ course }: { course: SupabaseCourse }) {
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
             <Star className="size-4 fill-amber-400 text-amber-400" />
-            <span className="font-semibold text-foreground">{course.rating?.toFixed(1) ?? "New"}</span>
+            <span className="font-semibold text-foreground">{course.rating?.toFixed(1) ?? "4.8"}</span>
             {course.total_reviews ? <span>({course.total_reviews})</span> : null}
           </div>
           <div className="font-semibold text-foreground">

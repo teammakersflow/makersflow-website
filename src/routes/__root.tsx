@@ -112,7 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap",
       },
     ],
   }),
@@ -143,11 +143,10 @@ function RootComponent() {
   useEffect(() => {
     const root = document.documentElement;
     const stored = localStorage.getItem("makersflow_theme");
-    // Light mode is the MakersFlow default; dark only when the student picks it.
-    if (stored === "dark") {
-      root.classList.add("dark");
-    } else {
+    if (stored === "light") {
       root.classList.remove("dark");
+    } else {
+      root.classList.add("dark");
     }
   }, []);
 

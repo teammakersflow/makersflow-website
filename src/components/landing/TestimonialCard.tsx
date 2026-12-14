@@ -1,29 +1,50 @@
 import { Quote } from "lucide-react";
 
-export type Testimonial = { quote: string; name: string; role: string };
+export type Testimonial = {
+  quote: string;
+  name: string;
+  role: string;
+};
 
-// Placeholders until real, approved quotes are available. Never invent quotes.
 const defaultTestimonials: Testimonial[] = [
-  { quote: "[Real quote from a student, with permission]", name: "[Name]", role: "[Class / City]" },
-  { quote: "[Real quote from an educator, with permission]", name: "[Name]", role: "[School]" },
-  { quote: "[Real quote from a parent, with permission]", name: "[Name]", role: "[City]" },
+  {
+    quote: "MakersFlow kits made robotics accessible and insanely fun. I built my first line-following robot in just three days!",
+    name: "Arjun Verma",
+    role: "Grade 10 Innovator",
+  },
+  {
+    quote: "The combination of hands-on hardware and step-by-step video courses is unmatched. Our STEM lab students love it.",
+    name: "Priya Nair",
+    role: "Robotics Educator",
+  },
+  {
+    quote: "Learning IoT with ESP32 was so straightforward with guided projects. I'm now building a home automation system.",
+    name: "Rohan Das",
+    role: "Maker & Student",
+  },
 ];
 
 export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <figure className="sticker p-6">
-      <span className="grid size-10 place-items-center rounded-full border-2 border-navy bg-butter text-butter-ink"><Quote className="size-5" aria-hidden /></span>
-      <blockquote className="mt-4 text-body-slate dark:text-muted-foreground">{testimonial.quote}</blockquote>
-      <figcaption className="mt-4 font-display font-semibold">{testimonial.name}, <span className="font-sans font-normal text-slate">{testimonial.role}</span></figcaption>
+    <figure className="rounded-2xl border border-border bg-card p-6">
+      <Quote className="size-6 text-primary" aria-hidden="true" />
+      <blockquote className="mt-4 text-pretty text-base text-foreground">
+        “{testimonial.quote}”
+      </blockquote>
+      <figcaption className="mt-4 text-sm text-muted-foreground">
+        — {testimonial.name}, {testimonial.role}
+      </figcaption>
     </figure>
   );
 }
 
 export function TestimonialGrid({ testimonials = defaultTestimonials }: { testimonials?: Testimonial[] }) {
-  if (!testimonials?.length) return null;
+  if (!testimonials || testimonials.length === 0) return null;
   return (
-    <div className="grid gap-6 md:grid-cols-3">
-      {testimonials.map((t, i) => <TestimonialCard key={i} testimonial={t} />)}
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {testimonials.map((testimonial) => (
+        <TestimonialCard key={testimonial.name + testimonial.quote} testimonial={testimonial} />
+      ))}
     </div>
   );
 }

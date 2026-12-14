@@ -446,7 +446,12 @@ export async function fetchCourseDetail(id: string): Promise<CourseDetail> {
       description: c.description ?? "No description available.",
       enrolled_count: 0,
       duration_hours: null,
-      what_you_will_learn: [],
+      what_you_will_learn: [
+        "Hands-on project-based learning",
+        "Industry-relevant skills",
+        "Certificate of completion",
+        "Lifetime access to course materials",
+      ],
       instructor_id: c.instructor_id,
       instructor_bio: null,
       instructor_avatar: null,

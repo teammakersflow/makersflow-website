@@ -140,20 +140,20 @@ export function AvatarPickerModal({
     <Dialog.Root open={open} onOpenChange={handleClose}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-line bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[88vh] flex flex-col overflow-hidden">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 max-h-[88vh] flex flex-col overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-line">
+          <div className="flex items-center justify-between pb-3 border-b border-border">
             <div>
               <Dialog.Title className="font-display text-lg font-bold text-foreground">
                 Profile Avatar
               </Dialog.Title>
-              <Dialog.Description className="text-xs text-slate mt-0.5">
+              <Dialog.Description className="text-xs text-muted-foreground mt-0.5">
                 Choose a character illustration or upload your own photo
               </Dialog.Description>
             </div>
             <Dialog.Close
               disabled={uploading || savingPreset}
-              className="grid h-[32px] w-[32px] place-items-center rounded-full bg-cloud text-slate hover:text-foreground hover:bg-cloud/80 transition-colors cursor-pointer"
+              className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </Dialog.Close>
@@ -167,8 +167,8 @@ export function AvatarPickerModal({
               className={cn(
                 "flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer",
                 activeTab === "presets"
-                  ? "bg-orange text-navy shadow-sm"
-                  : "bg-cloud text-slate hover:text-foreground",
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-secondary text-muted-foreground hover:text-foreground",
               )}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -180,8 +180,8 @@ export function AvatarPickerModal({
               className={cn(
                 "flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer",
                 activeTab === "upload"
-                  ? "bg-orange text-navy shadow-sm"
-                  : "bg-cloud text-slate hover:text-foreground",
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-secondary text-muted-foreground hover:text-foreground",
               )}
             >
               <UploadCloud className="h-3.5 w-3.5" />
@@ -208,8 +208,8 @@ export function AvatarPickerModal({
                           className={cn(
                             "relative h-20 w-20 rounded-full p-1 border-2 transition-all group-hover:scale-105",
                             isSelected
-                              ? "border-navy ring-4 ring-turquoise/40 bg-mint"
-                              : "border-line hover:border-navy bg-cloud/40",
+                              ? "border-primary ring-4 ring-primary/20 bg-primary/10"
+                              : "border-border hover:border-primary/50 bg-secondary/40",
                           )}
                         >
                           <img
@@ -218,7 +218,7 @@ export function AvatarPickerModal({
                             className="h-full w-full rounded-full object-cover"
                           />
                           {isSelected && (
-                            <div className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-orange text-navy shadow-md ring-2 ring-background">
+                            <div className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground shadow-md ring-2 ring-background">
                               <Check className="h-3.5 w-3.5" />
                             </div>
                           )}
@@ -226,7 +226,9 @@ export function AvatarPickerModal({
                         <span
                           className={cn(
                             "mt-1.5 text-xs font-semibold text-center truncate max-w-[80px]",
-                            isSelected ? "text-teal" : "text-slate group-hover:text-foreground",
+                            isSelected
+                              ? "text-primary"
+                              : "text-muted-foreground group-hover:text-foreground",
                           )}
                         >
                           {avatar.name}
@@ -237,12 +239,12 @@ export function AvatarPickerModal({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-line flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
                   disabled={savingPreset}
-                  className="rounded-xl border border-line bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-cloud transition-colors cursor-pointer"
+                  className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -250,7 +252,7 @@ export function AvatarPickerModal({
                   type="button"
                   onClick={handleConfirmPreset}
                   disabled={savingPreset || !selectedPresetId}
-                  className="inline-flex items-center gap-2 rounded-xl bg-orange px-5 py-2 text-sm font-semibold text-navy shadow-sm hover:bg-orange/90 disabled:opacity-50 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50 transition-all cursor-pointer"
                 >
                   {savingPreset ? (
                     <>
@@ -278,15 +280,19 @@ export function AvatarPickerModal({
                 />
 
                 {filePreview ? (
-                  <div className="flex flex-col items-center gap-3 p-4 rounded-[20px] border border-line bg-cloud/20">
-                    <div className="relative h-28 w-28 rounded-full overflow-hidden ring-4 ring-turquoise/40 shadow-md">
-                      <img src={filePreview} alt="Preview" className="h-full w-full object-cover" />
+                  <div className="flex flex-col items-center gap-3 p-4 rounded-2xl border border-border bg-secondary/20">
+                    <div className="relative h-28 w-28 rounded-full overflow-hidden ring-4 ring-primary/20 shadow-md">
+                      <img
+                        src={filePreview}
+                        alt="Preview"
+                        className="h-full w-full object-cover"
+                      />
                     </div>
                     <div className="text-center">
                       <p className="text-xs font-semibold text-foreground truncate max-w-[240px]">
                         {selectedFile?.name}
                       </p>
-                      <p className="text-[11px] text-slate mt-0.5">
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
                         {((selectedFile?.size || 0) / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -309,34 +315,36 @@ export function AvatarPickerModal({
                     onDragLeave={handleDragLeave}
                     onClick={() => fileInputRef.current?.click()}
                     className={cn(
-                      "flex flex-col items-center justify-center p-[32px] rounded-[20px] border-2 border-dashed transition-all cursor-pointer text-center",
+                      "flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed transition-all cursor-pointer text-center",
                       dragOver
-                        ? "border-navy bg-mint scale-[1.01]"
-                        : "border-line hover:border-navy bg-cloud/20 hover:bg-cloud/40",
+                        ? "border-primary bg-primary/10 scale-[1.01]"
+                        : "border-border hover:border-primary/50 bg-secondary/20 hover:bg-secondary/40",
                     )}
                   >
-                    <div className="grid h-12 w-12 place-items-center rounded-[20px] bg-mint text-teal mb-3">
+                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/10 text-primary mb-3">
                       <ImageIcon className="h-6 w-6" />
                     </div>
                     <p className="text-sm font-semibold text-foreground">
                       Click to select or drag & drop an image
                     </p>
-                    <p className="text-xs text-slate mt-1">JPEG, PNG, WEBP, or GIF (max 5 MB)</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      JPEG, PNG, WEBP, or GIF (max 5 MB)
+                    </p>
                   </div>
                 )}
 
-                <div className="rounded-xl bg-muted/50 p-3 text-[11px] text-slate space-y-1">
+                <div className="rounded-xl bg-muted/50 p-3 text-[11px] text-muted-foreground space-y-1">
                   <p>• Images will be stored securely and optimized for your profile.</p>
                   <p>• Presigned cloud uploads transmit directly without storing credentials.</p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-line flex items-center justify-end gap-3 mt-4">
+              <div className="pt-4 border-t border-border flex items-center justify-end gap-3 mt-4">
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
                   disabled={uploading}
-                  className="rounded-xl border border-line bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-cloud transition-colors cursor-pointer"
+                  className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-secondary transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -344,7 +352,7 @@ export function AvatarPickerModal({
                   type="button"
                   onClick={handleUploadCustomAvatar}
                   disabled={uploading || !selectedFile}
-                  className="inline-flex items-center gap-2 rounded-xl bg-orange px-5 py-2 text-sm font-semibold text-navy shadow-sm hover:bg-orange/90 disabled:opacity-50 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50 transition-all cursor-pointer"
                 >
                   {uploading ? (
                     <>

@@ -41,14 +41,14 @@ export function NotificationsTab() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-foreground">General</h3>
+          <h3 className="text-sm font-semibold text-gray-900">General</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="emailNotifications" className="text-sm font-medium">
                   Email Notifications
                 </Label>
-                <p className="text-sm text-slate">Receive notifications via email</p>
+                <p className="text-sm text-gray-500">Receive notifications via email</p>
               </div>
               <Switch
                 id="emailNotifications"
@@ -62,7 +62,7 @@ export function NotificationsTab() {
                 <Label htmlFor="pushNotifications" className="text-sm font-medium">
                   Push Notifications
                 </Label>
-                <p className="text-sm text-slate">Receive push notifications on your device</p>
+                <p className="text-sm text-gray-500">Receive push notifications on your device</p>
               </div>
               <Switch
                 id="pushNotifications"
@@ -74,14 +74,14 @@ export function NotificationsTab() {
         </div>
 
         <div className="space-y-4 border-t pt-6">
-          <h3 className="text-sm font-semibold text-foreground">Course Activity</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Course Activity</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="courseUpdates" className="text-sm font-medium">
                   Course Updates
                 </Label>
-                <p className="text-sm text-slate">Get notified about course changes</p>
+                <p className="text-sm text-gray-500">Get notified about course changes</p>
               </div>
               <Switch
                 id="courseUpdates"
@@ -95,7 +95,7 @@ export function NotificationsTab() {
                 <Label htmlFor="assignmentReminders" className="text-sm font-medium">
                   Assignment Reminders
                 </Label>
-                <p className="text-sm text-slate">Reminders for upcoming assignments</p>
+                <p className="text-sm text-gray-500">Reminders for upcoming assignments</p>
               </div>
               <Switch
                 id="assignmentReminders"
@@ -109,7 +109,7 @@ export function NotificationsTab() {
                 <Label htmlFor="gradeNotifications" className="text-sm font-medium">
                   Grade Notifications
                 </Label>
-                <p className="text-sm text-slate">Alerts when grades are posted</p>
+                <p className="text-sm text-gray-500">Alerts when grades are posted</p>
               </div>
               <Switch
                 id="gradeNotifications"
@@ -123,7 +123,7 @@ export function NotificationsTab() {
                 <Label htmlFor="messageNotifications" className="text-sm font-medium">
                   Message Notifications
                 </Label>
-                <p className="text-sm text-slate">Notifications for new messages</p>
+                <p className="text-sm text-gray-500">Notifications for new messages</p>
               </div>
               <Switch
                 id="messageNotifications"
@@ -135,14 +135,14 @@ export function NotificationsTab() {
         </div>
 
         <div className="space-y-4 border-t pt-6">
-          <h3 className="text-sm font-semibold text-foreground">Digest & Marketing</h3>
+          <h3 className="text-sm font-semibold text-gray-900">Digest & Marketing</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label htmlFor="weeklyDigest" className="text-sm font-medium">
                   Weekly Digest
                 </Label>
-                <p className="text-sm text-slate">Weekly summary of your activity</p>
+                <p className="text-sm text-gray-500">Weekly summary of your activity</p>
               </div>
               <Switch
                 id="weeklyDigest"
@@ -156,7 +156,7 @@ export function NotificationsTab() {
                 <Label htmlFor="promotionalEmails" className="text-sm font-medium">
                   Promotional Emails
                 </Label>
-                <p className="text-sm text-slate">Updates about new courses and features</p>
+                <p className="text-sm text-gray-500">Updates about new courses and features</p>
               </div>
               <Switch
                 id="promotionalEmails"
@@ -167,11 +167,11 @@ export function NotificationsTab() {
           </div>
         </div>
 
-        <div className="sticky bottom-4 flex justify-end border-t bg-card pt-4">
+        <div className="sticky bottom-4 flex justify-end border-t bg-white pt-4">
           <Button
             onClick={handleSave}
             disabled={!hasChanges}
-            className="rounded-full border-2 border-navy bg-orange text-navy shadow-btn btn-press hover:bg-orange disabled:opacity-50"
+            className="bg-[#4F46E5] hover:bg-[#4338CA] disabled:opacity-50"
           >
             Save changes
           </Button>

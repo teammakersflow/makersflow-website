@@ -75,8 +75,8 @@ export function GoogleButton({
         type: "standard",
         theme: "outline",
         size: "large",
-        shape: "rectangular",
-        width: 384,
+        shape: "pill",
+        width: Math.max(200, Math.min(400, Math.floor(container.offsetWidth || 384))),
         text: "continue_with",
       });
     }

@@ -8,12 +8,15 @@ import {
   Megaphone,
   ArrowUpRight,
   Trash2,
+  RefreshCw,
+  WifiOff,
 } from "lucide-react";
 import { notificationService, type NotificationItem } from "@/lib/notificationService";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { markNotificationsAsRead } from "@/lib/notifications";
 import { toast } from "sonner";
+import { ApiError } from "@/lib/auth/apiClient";
 
 type NotificationType = "info" | "success" | "warning" | "announcement" | string;
 
@@ -28,6 +31,34 @@ const TYPE_META: Record<string, { icon: typeof Info; label: string; className: s
 
 const DEFAULT_META = TYPE_META.info;
 
+type LoadError = { message: string; code?: string; offline?: boolean };
+
+/** Turns a failed request into a short, honest message for the page. */
+function describeLoadError(err: unknown): LoadError {
+  if (err instanceof ApiError) {
+    if (err.status === 0) {
+      return {
+        message: "We can't reach MakersFlow right now. Check your internet connection.",
+        offline: true,
+      };
+    }
+    if (err.status === 401 || err.status === 403) {
+      return { message: "Your session has ended. Please log in again.", code: String(err.status) };
+    }
+    if (err.status === 404) {
+      return {
+        message: "Notifications aren't available at the moment. Please try again later.",
+        code: "404",
+      };
+    }
+    return {
+      message: "Something went wrong on our side. Please try again in a moment.",
+      code: String(err.status),
+    };
+  }
+  return { message: "Something went wrong. Please try again." };
+}
+
 export const Route = createFileRoute("/notifications")({
   head: () => ({ meta: [{ title: "Notifications — MakersFlow" }] }),
   component: NotificationsPage,
@@ -37,10 +68,14 @@ function NotificationsPage() {
   const { user, loading: authLoading } = useRequireAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<LoadError | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
     let active = true;
+    setLoading(true);
+    setLoadError(null);
 
     notificationService
       .getMyNotifications()
@@ -53,14 +88,16 @@ function NotificationsPage() {
       .catch((err) => {
         if (!active) return;
         console.error("[notifications] Failed to load notifications:", err);
+        // Show the failure on the page (with "Try again") instead of an empty
+        // list, so "You're all caught up" only appears when it's true.
+        setLoadError(describeLoadError(err));
         setLoading(false);
-        toast.error("Failed to load notifications");
       });
 
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, attempt]);
 
   const handleDeleteNotification = async (id: string) => {
     if (!user) return;
@@ -108,6 +145,34 @@ function NotificationsPage() {
           {loading ? (
             <div className="flex h-[192px] items-center justify-center">
               <div className="h-[32px] w-[32px] animate-spin rounded-full border-4 border-line border-t-turquoise" />
+            </div>
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="rounded-[24px] border-2 border-line bg-card p-[40px] text-center"
+            >
+              <div className="mx-auto mb-4 grid h-[72px] w-[72px] place-items-center rounded-[20px] border-2 border-navy bg-peach">
+                {loadError.offline ? (
+                  <WifiOff className="h-[32px] w-[32px] text-peach-ink" aria-hidden />
+                ) : (
+                  <Bell className="h-[32px] w-[32px] text-peach-ink" aria-hidden />
+                )}
+              </div>
+              <p className="font-display text-2xl font-semibold text-foreground">
+                We couldn't load your notifications
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-[15px] text-slate">{loadError.message}</p>
+              <button
+                type="button"
+                onClick={() => setAttempt((n) => n + 1)}
+                className="focus-ring mt-5 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-navy bg-orange px-6 font-display text-base font-semibold text-navy shadow-btn btn-press"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden />
+                Try again
+              </button>
+              {loadError.code && (
+                <p className="mt-3 text-[13px] text-slate">Error code: {loadError.code}</p>
+              )}
             </div>
           ) : notifications.length === 0 ? (
             <div className="rounded-[24px] border-2 border-dashed border-line p-[48px] text-center">

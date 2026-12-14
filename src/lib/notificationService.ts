@@ -1,6 +1,14 @@
 /**
  * MakersFlow Notification Service
  * Canonical data layer for student notifications via NestJS backend.
+ *
+ * Student routes on the backend (src/notifications/notifications.controller.ts):
+ *   GET    /notifications/my            → my notifications
+ *   GET    /notifications/unread-count  → { count }
+ *   PATCH  /notifications/my/:id/read   → mark one as read
+ *   DELETE /notifications/my/:id        → delete one of mine
+ * Everything else under /notifications/:id is admin-only, so calling e.g.
+ * /notifications/me used to land on the admin "find one" route and fail.
  */
 
 import { apiClient } from "@/lib/auth/apiClient";
@@ -19,12 +27,12 @@ export interface NotificationItem {
 
 export const notificationService = {
   /**
-   * Fetches personal notifications belonging to the authenticated student via GET /notifications/me.
+   * Fetches personal notifications belonging to the authenticated student via GET /notifications/my.
    * Student identity is derived exclusively from JWT.
    */
   async getMyNotifications(): Promise<NotificationItem[]> {
     try {
-      const res = await apiClient.get<NotificationItem[]>("/notifications/me");
+      const res = await apiClient.get<NotificationItem[]>("/notifications/my");
       const list = Array.isArray(res?.data)
         ? res.data
         : Array.isArray(res)
@@ -53,8 +61,14 @@ export const notificationService = {
    */
   async getUnreadCount(): Promise<number> {
     try {
-      const res = await apiClient.get<{ unreadCount: number }>("/notifications/unread-count");
+      const res = await apiClient.get<{ count?: number; unreadCount?: number }>(
+        "/notifications/unread-count",
+      );
       const raw = res?.data !== undefined ? res.data : (res as any);
+      // The backend returns { count }; older builds used { unreadCount }.
+      if (typeof raw?.count === "number") {
+        return raw.count;
+      }
       if (typeof raw?.unreadCount === "number") {
         return raw.unreadCount;
       }
@@ -69,12 +83,12 @@ export const notificationService = {
   },
 
   /**
-   * Marks a single notification as read via PATCH /notifications/:id/read.
+   * Marks a single notification as read via PATCH /notifications/my/:id/read.
    */
   async markAsRead(notificationId: string): Promise<void> {
     if (!notificationId) return;
     try {
-      await apiClient.patch(`/notifications/${notificationId}/read`);
+      await apiClient.patch(`/notifications/my/${notificationId}/read`);
     } catch (error) {
       console.error(`[notificationService] markAsRead error for ${notificationId}:`, error);
       throw error;
@@ -82,16 +96,20 @@ export const notificationService = {
   },
 
   /**
-   * Marks all personal notifications for the student as read via PATCH /notifications/read-all.
+   * Marks all of the student's unread notifications as read.
+   * The backend has no "read all" route, so this marks each unread one via
+   * PATCH /notifications/my/:id/read. Pass the list you already loaded to
+   * avoid fetching it again.
    */
-  async markAllAsRead(): Promise<{ success: boolean; updatedCount: number }> {
+  async markAllAsRead(
+    loaded?: NotificationItem[],
+  ): Promise<{ success: boolean; updatedCount: number }> {
     try {
-      const res = await apiClient.patch<{ success: boolean; updatedCount: number }>("/notifications/read-all");
-      const raw = res?.data !== undefined ? res.data : (res as any);
-      return {
-        success: Boolean(raw?.success ?? true),
-        updatedCount: typeof raw?.updatedCount === "number" ? raw.updatedCount : 0,
-      };
+      const list = loaded ?? (await this.getMyNotifications());
+      const unread = list.filter((n) => !n.is_read);
+      const results = await Promise.allSettled(unread.map((n) => this.markAsRead(n.id)));
+      const updatedCount = results.filter((r) => r.status === "fulfilled").length;
+      return { success: updatedCount === unread.length, updatedCount };
     } catch (error) {
       console.error("[notificationService] markAllAsRead error:", error);
       throw error;
@@ -99,12 +117,12 @@ export const notificationService = {
   },
 
   /**
-   * Deletes a student's own notification via DELETE /notifications/:id.
+   * Deletes a student's own notification via DELETE /notifications/my/:id.
    */
   async deleteNotification(notificationId: string): Promise<void> {
     if (!notificationId) return;
     try {
-      await apiClient.delete(`/notifications/${notificationId}`);
+      await apiClient.delete(`/notifications/my/${notificationId}`);
     } catch (error) {
       console.error(`[notificationService] deleteNotification error for ${notificationId}:`, error);
       throw error;

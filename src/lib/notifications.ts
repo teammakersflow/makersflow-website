@@ -1,4 +1,4 @@
-import { notificationService } from "@/lib/notificationService";
+import { notificationService, type NotificationItem } from "@/lib/notificationService";
 
 /** localStorage key tracking when the current browser last viewed /notifications. */
 export const NOTIFICATIONS_LAST_SEEN_KEY = "notifications_last_seen";
@@ -22,9 +22,12 @@ export async function hasUnreadNotifications(_explicitUserId?: string): Promise<
  * and updates the local last-seen timestamp.
  * Retains backward-compatible signature.
  */
-export async function markNotificationsAsRead(_userId?: string): Promise<void> {
+export async function markNotificationsAsRead(
+  _userId?: string,
+  loaded?: NotificationItem[],
+): Promise<void> {
   try {
-    await notificationService.markAllAsRead();
+    await notificationService.markAllAsRead(loaded);
   } catch (e) {
     console.warn("Could not mark notifications as read:", e);
   } finally {

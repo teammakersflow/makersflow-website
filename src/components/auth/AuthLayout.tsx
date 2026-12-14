@@ -30,7 +30,7 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid min-h-screen grid-rows-[auto_1fr] bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-none">
       <style>{"@keyframes float{50%{transform:translateY(-10px)}}"}</style>
       <aside className="relative flex flex-col justify-between gap-8 overflow-hidden bg-navy px-6 py-6 text-white lg:px-14 lg:py-12">
         <Link to="/" aria-label="MakersFlow home" className="w-fit rounded-lg focus-ring">

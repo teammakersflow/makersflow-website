@@ -391,7 +391,8 @@ html {
   --radius: 0.75rem;
 }
 .dark {
-  --mf-cloud: #16223A; --mf-line: #26344F; --mf-slate: #9AA9BD; --mf-shadow: #51E4DE;
+  /* Outlines and offset shadows: soft teal, so cards don't glare (bright turquoise stays for small accents) */
+  --mf-cloud: #16223A; --mf-line: #26344F; --mf-slate: #9AA9BD; --mf-shadow: #2BA8A2;
   /* Dark mode (opt-in): deep tints with light text, turquoise links */
   --mf-teal: #51E4DE; --mf-focus: #0E3B3D;
   --mf-mint: #0E3B3D;   --mf-mint-ink: #51E4DE;

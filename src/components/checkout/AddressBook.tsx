@@ -108,7 +108,7 @@ export function AddressBook({
                   className={cn(
                     "rounded-[20px] border-2 p-5 transition-colors",
                     selected
-                      ? "border-navy bg-mint/60 dark:border-turquoise dark:bg-mint/10"
+                      ? "border-navy bg-mint/60 dark:border-[var(--mf-shadow)] dark:bg-mint/10"
                       : "border-line bg-card hover:border-slate",
                   )}
                 >

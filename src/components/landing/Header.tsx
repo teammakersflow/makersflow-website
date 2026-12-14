@@ -31,6 +31,11 @@ export function Header() {
   const { count } = useCart();
   const { dark, toggle } = useTheme();
   const [open, setOpen] = useState(false);
+  // Logged out: the cart goes to login, then back to the cart. Decided after
+  // mount so the server and first client render agree.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const signedOut = mounted && !loading && !user;
   const initial = (user?.email ?? "?").charAt(0).toUpperCase();
 
   useEffect(() => {
@@ -42,7 +47,7 @@ export function Header() {
 
   const iconBtn = "relative grid size-11 place-items-center rounded-full border-2 border-navy dark:border-line bg-card text-foreground hover:bg-cloud focus-ring";
   const CartBtn = (
-    <Link to="/store" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`} className={iconBtn}>
+    <Link {...(signedOut ? { to: "/login" as const, search: { redirect: "/checkout" } } : { to: "/checkout" as const })} aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`} className={iconBtn}>
       <ShoppingCart className="size-5" aria-hidden="true" />
       {count > 0 && (
         <span className="absolute -right-1.5 -top-1.5 grid min-w-6 h-6 place-items-center rounded-full border-2 border-navy bg-sunshine px-1 text-xs font-bold text-navy">{count}</span>

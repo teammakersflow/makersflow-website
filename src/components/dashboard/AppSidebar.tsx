@@ -14,7 +14,8 @@ import {
   Newspaper,
   Bell,
   Receipt,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Heart,
 } from "lucide-react";
 import { signOut } from "@/integrations/supabase/auth";
@@ -23,21 +24,158 @@ import { hasUnreadNotifications } from "@/lib/notifications";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/brand/Logo";
 
-const PRIMARY_NAV = [
-  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
-  { label: "Explore", to: "/explore", icon: Compass },
-  { label: "My Learning", to: "/my-learning", icon: GraduationCap },
-  { label: "Progress", to: "/progress", icon: LineChart },
-  { label: "Saved Items", to: "/favorites", icon: Heart },
-  { label: "Store", to: "/store", icon: ShoppingBag },
-  { label: "My Orders", to: "/orders", icon: Receipt },
-] as const;
+/* MakersFlow redesign 2026 — student sidebar.
+   Three groups (Learn, Shop, Account), active item = white card with a
+   turquoise bar on the left, collapses to icons, a slide-in drawer and a
+   navy bottom bar on phones. Routes are unchanged; only labels changed
+   ("Explore" → "Courses", "Store" → "Kits"). */
 
-const SECONDARY_NAV = [
-  { label: "Notifications", to: "/notifications", icon: Bell },
-  { label: "News & Updates", to: "/news", icon: Newspaper },
-  { label: "Profile", to: "/profile", icon: User },
-] as const;
+type NavItem = { label: string; to: string; icon: typeof LayoutDashboard };
+
+const GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Learn",
+    items: [
+      { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+      { label: "Courses", to: "/explore", icon: Compass },
+      { label: "My courses", to: "/my-learning", icon: GraduationCap },
+      { label: "Progress & certificates", to: "/progress", icon: LineChart },
+      { label: "Saved", to: "/favorites", icon: Heart },
+    ],
+  },
+  {
+    title: "Shop",
+    items: [
+      { label: "Kits", to: "/store", icon: ShoppingBag },
+      { label: "Orders", to: "/orders", icon: Receipt },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { label: "Notifications", to: "/notifications", icon: Bell },
+      { label: "News & updates", to: "/news", icon: Newspaper },
+      { label: "Profile & settings", to: "/profile", icon: User },
+    ],
+  },
+];
+
+// Phone bottom bar: the four places students go most
+const BOTTOM_NAV: NavItem[] = [
+  { label: "Home", to: "/dashboard", icon: LayoutDashboard },
+  { label: "Courses", to: "/explore", icon: Compass },
+  { label: "Kits", to: "/store", icon: ShoppingBag },
+  { label: "Me", to: "/profile", icon: User },
+];
+
+function isActive(pathname: string, to: string) {
+  if (pathname === to) return true;
+  // Sub-pages count too: /store/123 keeps "Kits" active
+  return to !== "/dashboard" && pathname.startsWith(`${to}/`);
+}
+
+function NavLink({
+  item,
+  active,
+  collapsed,
+  dot,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed?: boolean;
+  dot?: boolean;
+}) {
+  const Icon = item.icon;
+  return (
+    <Link
+      to={item.to}
+      title={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "focus-ring relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors",
+        active
+          ? "bg-card font-semibold text-foreground shadow-[inset_3px_0_0_#51E4DE]"
+          : "text-slate hover:bg-card/70 hover:text-foreground",
+        collapsed && "justify-center px-0",
+      )}
+    >
+      <span className="relative grid shrink-0 place-items-center">
+        <Icon className={cn("h-5 w-5", active ? "text-teal" : "")} aria-hidden />
+        {dot && (
+          <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-card bg-orange" />
+        )}
+      </span>
+      {!collapsed && <span className="truncate">{item.label}</span>}
+      {dot && <span className="sr-only">(new)</span>}
+    </Link>
+  );
+}
+
+function NavGroups({
+  pathname,
+  unread,
+  collapsed,
+}: {
+  pathname: string;
+  unread: boolean;
+  collapsed?: boolean;
+}) {
+  return (
+    <nav aria-label="Student menu" className="flex flex-col gap-5">
+      {GROUPS.map((g) => (
+        <div key={g.title}>
+          {collapsed ? (
+            <div className="mx-auto mb-2 h-0.5 w-6 rounded-full bg-line" aria-hidden />
+          ) : (
+            <p className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-slate">
+              {g.title}
+            </p>
+          )}
+          <ul className="flex flex-col gap-1">
+            {g.items.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  item={item}
+                  active={isActive(pathname, item.to)}
+                  collapsed={collapsed}
+                  dot={item.to === "/notifications" && unread}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+function SidebarFooter({ collapsed, onLogout }: { collapsed?: boolean; onLogout: () => void }) {
+  return (
+    <div className="flex shrink-0 flex-col gap-1 border-t-2 border-line p-3">
+      <div
+        className={cn(
+          "flex min-h-11 items-center gap-2 px-3 text-sm text-slate",
+          collapsed ? "justify-center px-0" : "justify-between",
+        )}
+      >
+        {!collapsed && <span>Theme</span>}
+        <ThemeToggle />
+      </div>
+      <button
+        type="button"
+        onClick={onLogout}
+        title={collapsed ? "Log out" : undefined}
+        className={cn(
+          "focus-ring flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[15px] font-medium text-slate transition-colors hover:bg-peach hover:text-peach-ink",
+          collapsed && "justify-center px-0",
+        )}
+      >
+        <LogOut className="h-5 w-5 shrink-0" aria-hidden />
+        {!collapsed && <span>Log out</span>}
+      </button>
+    </div>
+  );
+}
 
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
@@ -45,6 +183,25 @@ export function AppSidebar() {
   const [unread, setUnread] = useState(false);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Remember the collapsed state between pages and visits
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem("mf_sidebar_collapsed") === "1");
+    } catch {
+      /* storage unavailable: keep it open */
+    }
+  }, []);
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem("mf_sidebar_collapsed", c ? "0" : "1");
+      } catch {
+        /* ignore */
+      }
+      return !c;
+    });
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -67,138 +224,61 @@ export function AppSidebar() {
 
   return (
     <>
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur md:hidden">
+      {/* The phone top bar is fixed, so the page needs room above it.
+          Done here once so every page that uses the sidebar gets it. */}
+      <style>{`@media (max-width: 767px) { body:has(.mf-app-topbar) { padding-top: 64px; } }`}</style>
+
+      {/* ── Phone top bar ─────────────────────────────────────────────── */}
+      <header className="mf-app-topbar fixed inset-x-0 top-0 z-40 flex h-[64px] items-center justify-between border-b-2 border-line bg-background/90 px-4 backdrop-blur md:hidden">
         <Logo size="sm" />
         <button
+          type="button"
           onClick={() => setMobileOpen(true)}
-          className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-card text-foreground"
+          className="focus-ring grid h-11 w-11 place-items-center rounded-full border-2 border-navy bg-turquoise text-navy dark:border-line"
           aria-label="Open menu"
+          aria-expanded={mobileOpen}
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" aria-hidden />
         </button>
       </header>
 
-      {/* Desktop sidebar - Claude Aesthetic (Minimal, Flat, Generous Spacing) */}
+      {/* ── Desktop sidebar ───────────────────────────────────────────── */}
       <aside
         className={cn(
-          "sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground transition-[width] duration-300 md:flex",
-          collapsed ? "w-[64px]" : "w-[240px]",
+          "sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r-2 border-line bg-cloud text-foreground transition-[width] duration-300 md:flex",
+          collapsed ? "w-[76px]" : "w-[264px]",
         )}
       >
-        {/* Header with inline horizontal toggle button */}
-        <div className="flex h-14 items-center justify-between border-b border-border/60 px-4 shrink-0">
+        <div
+          className={cn(
+            "flex h-[68px] shrink-0 items-center border-b-2 border-line px-4",
+            collapsed ? "justify-center" : "justify-between",
+          )}
+        >
           {!collapsed && <Logo size="sm" />}
           <button
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label="Toggle sidebar"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate transition-colors hover:bg-card hover:text-foreground"
           >
-            <PanelLeft className="h-4 w-4" />
+            {collapsed ? (
+              <PanelLeftOpen className="h-5 w-5" aria-hidden />
+            ) : (
+              <PanelLeftClose className="h-5 w-5" aria-hidden />
+            )}
           </button>
         </div>
 
-        {/* Content Navigation List */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-          {/* Main Navigation Group */}
-          <div>
-            {!collapsed && (
-              <div className="px-2 mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
-                Menu
-              </div>
-            )}
-            <ul className="space-y-1">
-              {PRIMARY_NAV.map((item) => {
-                const active = pathname === item.to;
-                const Icon = item.icon;
-                return (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      title={collapsed ? item.label : undefined}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                        active
-                          ? "font-semibold text-foreground bg-accent/50"
-                          : "text-muted-foreground hover:text-foreground hover:bg-secondary/40",
-                        collapsed && "justify-center px-0",
-                      )}
-                    >
-                      <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Secondary Navigation Group */}
-          <div>
-            {!collapsed && (
-              <div className="px-2 mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
-                Account & Updates
-              </div>
-            )}
-            <ul className="space-y-1">
-              {SECONDARY_NAV.map((item) => {
-                const active = pathname === item.to;
-                const Icon = item.icon;
-                const isNotif = item.to === "/notifications";
-                return (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      title={collapsed ? item.label : undefined}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                        active
-                          ? "font-semibold text-foreground bg-accent/50"
-                          : "text-muted-foreground hover:text-foreground hover:bg-secondary/40",
-                        collapsed && "justify-center px-0",
-                      )}
-                    >
-                      <span className="relative shrink-0 flex items-center justify-center">
-                        <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
-                        {isNotif && unread && (
-                          <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive" />
-                        )}
-                      </span>
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        <div className="flex-1 overflow-y-auto px-3 py-5">
+          <NavGroups pathname={pathname} unread={unread} collapsed={collapsed} />
         </div>
 
-        {/* Footer section with Theme & Logout */}
-        <div className="border-t border-border/60 p-3 flex flex-col gap-1 shrink-0">
-          <div
-            className={cn(
-              "flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground",
-              collapsed ? "justify-center" : "justify-between",
-            )}
-          >
-            {!collapsed && <span>Theme</span>}
-            <ThemeToggle />
-          </div>
-
-          <button
-            onClick={handleLogout}
-            className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors",
-              collapsed && "justify-center px-0",
-            )}
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Logout</span>}
-          </button>
-        </div>
+        <SidebarFooter collapsed={collapsed} onLogout={handleLogout} />
       </aside>
 
-      {/* Mobile drawer */}
+      {/* ── Phone drawer ──────────────────────────────────────────────── */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -207,143 +287,70 @@ export function AppSidebar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-50 bg-navy/45 md:hidden"
+              aria-hidden
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-border bg-sidebar text-sidebar-foreground md:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col border-r-2 border-navy bg-cloud md:hidden dark:border-line"
             >
-              <div className="flex h-14 items-center justify-between border-b border-border px-4">
+              <div className="flex h-[64px] items-center justify-between border-b-2 border-line px-4">
                 <Logo size="sm" />
                 <button
+                  type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="grid h-9 w-9 place-items-center rounded-lg text-muted-foreground hover:bg-secondary"
+                  className="focus-ring grid h-11 w-11 place-items-center rounded-full border-2 border-navy bg-card text-foreground dark:border-line"
                   aria-label="Close menu"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden />
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto p-4 space-y-5">
-                <div>
-                  <div className="px-2 mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
-                    Menu
-                  </div>
-                  <ul className="space-y-1">
-                    {PRIMARY_NAV.map((item) => {
-                      const active = pathname === item.to;
-                      const Icon = item.icon;
-                      return (
-                        <li key={item.to}>
-                          <Link
-                            to={item.to}
-                            className={cn(
-                              "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                              active
-                                ? "font-semibold text-foreground bg-accent/50"
-                                : "text-muted-foreground hover:text-foreground hover:bg-secondary/40",
-                            )}
-                          >
-                            <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} />
-                            <span>{item.label}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-                <div>
-                  <div className="px-2 mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
-                    Account & Updates
-                  </div>
-                  <ul className="space-y-1">
-                    {SECONDARY_NAV.map((item) => {
-                      const active = pathname === item.to;
-                      const Icon = item.icon;
-                      const isNotif = item.to === "/notifications";
-                      return (
-                        <li key={item.to}>
-                          <Link
-                            to={item.to}
-                            className={cn(
-                              "flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                              active
-                                ? "font-semibold text-foreground bg-accent/50"
-                                : "text-muted-foreground hover:text-foreground hover:bg-secondary/40",
-                            )}
-                          >
-                            <span className="relative shrink-0 flex items-center justify-center">
-                              <Icon className={cn("h-4 w-4", active ? "text-primary" : "text-muted-foreground")} />
-                              {isNotif && unread && (
-                                <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive" />
-                              )}
-                            </span>
-                            <span>{item.label}</span>
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
+              <div className="flex-1 overflow-y-auto p-3">
+                <NavGroups pathname={pathname} unread={unread} />
               </div>
-              <div className="border-t border-border p-3 flex flex-col gap-1">
-                <div className="flex items-center justify-between px-2 py-1.5 text-xs text-muted-foreground">
-                  <span>Theme</span>
-                  <ThemeToggle />
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                >
-                  <LogOut className="h-4 w-4 shrink-0" />
-                  <span>Logout</span>
-                </button>
-              </div>
+              <SidebarFooter onLogout={handleLogout} />
             </motion.aside>
           </>
         )}
       </AnimatePresence>
 
-      {/* Mobile bottom nav */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 mb-5 w-auto max-w-[95vw] md:hidden">
-        <div className="flex items-center gap-1.5 bg-background/80 border border-border backdrop-blur-lg py-1 px-1.5 rounded-full shadow-lg">
-          {PRIMARY_NAV.slice(0, 5).map((item) => {
-            const active = pathname === item.to;
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "relative cursor-pointer text-xs font-semibold px-4 py-2 rounded-full transition-colors flex flex-col items-center gap-0.5",
-                  active ? "text-primary bg-muted" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <Icon className={cn("h-5 w-5 transition-colors", active && "text-primary")} />
-                {active && (
-                  <motion.div
-                    layoutId="mobile-lamp"
-                    className="absolute inset-0 w-full bg-primary/5 rounded-full -z-10"
-                    initial={false}
-                    transition={{
-                      type: "spring",
-                      stiffness: 300,
-                      damping: 30,
-                    }}
-                  >
-                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-t-full">
-                      <div className="absolute w-8 h-4 bg-primary/20 rounded-full blur-md -top-1.5 -left-1" />
-                      <div className="absolute w-6 h-4 bg-primary/20 rounded-full blur-md -top-1" />
-                    </div>
-                  </motion.div>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
+      {/* ── Phone bottom bar ──────────────────────────────────────────── */}
+      <nav
+        aria-label="Quick links"
+        className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 gap-1 rounded-[22px] bg-navy p-2 shadow-[0_8px_24px_rgba(15,23,42,0.25)] md:hidden dark:border-2 dark:border-line"
+      >
+        {BOTTOM_NAV.map((item) => {
+          const active = isActive(pathname, item.to);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "focus-ring relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-[14px] text-[11px] font-semibold transition-colors",
+                active ? "text-navy" : "text-white/85 hover:text-white",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="mf-bottom-active"
+                  className="absolute inset-0 rounded-[14px] bg-turquoise"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <Icon className="relative h-5 w-5" aria-hidden />
+              <span className="relative">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

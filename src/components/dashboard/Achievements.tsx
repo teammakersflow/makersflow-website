@@ -1,52 +1,58 @@
 import { motion } from "framer-motion";
+import { Lock } from "lucide-react";
 import type { Achievement } from "@/lib/dashboard-data";
 
+/* MakersFlow redesign 2026 — badges: unlocked on a butter tint,
+   locked ones dashed with a lock and their name still readable. */
 export function Achievements({ items }: { items: Achievement[] }) {
   const unlocked = items.filter((a) => a.unlocked).length;
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.15 }}
-      className="rounded-2xl border border-border bg-card p-5"
+      transition={{ duration: 0.4, delay: 0.1 }}
+      className="h-full rounded-[20px] border-2 border-line bg-card p-5"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h2 className="font-display text-base font-bold text-foreground">Achievements</h2>
-          <p className="text-xs text-muted-foreground">
-            {unlocked} of {items.length} unlocked
-          </p>
-        </div>
-        <div className="flex h-8 items-center gap-1 rounded-full bg-primary/10 px-3">
-          <span className="text-sm">🏆</span>
-          <span className="font-display text-sm font-bold text-primary">{unlocked}</span>
-        </div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-semibold text-foreground">Badges</h2>
+        <span className="rounded-full bg-butter px-3 py-1.5 text-sm font-semibold text-butter-ink">
+          {unlocked} of {items.length}
+        </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
+      <ul className="grid grid-cols-3 gap-3">
         {items.map((a, i) => (
-          <motion.div
+          <motion.li
             key={a.id}
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35, delay: i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, delay: i * 0.05 }}
             title={a.description}
-            className={`flex flex-col items-center gap-1.5 rounded-xl p-3 text-center transition-all ${
+            className={
               a.unlocked
-                ? "bg-gradient-to-b from-primary/10 to-accent/5 ring-1 ring-primary/20"
-                : "bg-secondary/40 opacity-50 grayscale"
-            }`}
+                ? "flex flex-col items-center gap-1.5 rounded-[16px] border-2 border-navy bg-butter p-3 text-center dark:border-line"
+                : "flex flex-col items-center gap-1.5 rounded-[16px] border-2 border-dashed border-line p-3 text-center"
+            }
           >
-            <span className={`text-2xl leading-none ${a.unlocked ? "" : "opacity-40"}`}>
+            <span
+              className={`text-2xl leading-none ${a.unlocked ? "" : "opacity-40 grayscale"}`}
+              aria-hidden
+            >
               {a.icon}
             </span>
-            <span className="text-[10px] font-semibold leading-tight text-foreground/80">
+            <span
+              className={`text-xs font-semibold leading-tight ${a.unlocked ? "text-butter-ink" : "text-slate"}`}
+            >
               {a.label}
             </span>
-            {a.unlocked && <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />}
-          </motion.div>
+            {!a.unlocked && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate">
+                <Lock className="h-3 w-3" aria-hidden /> Locked
+              </span>
+            )}
+          </motion.li>
         ))}
-      </div>
+      </ul>
     </motion.section>
   );
 }

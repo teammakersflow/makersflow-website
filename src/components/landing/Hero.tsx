@@ -34,9 +34,10 @@ export function Hero() {
         <div className="min-w-0">
           <p className="inline-flex rounded-full border-2 border-navy bg-mint px-3 py-1 text-sm font-semibold text-mint-ink">Hands-on maker ecosystem</p>
           <h1 className="mt-5 text-balance text-[40px] font-bold leading-[1.05] md:text-[64px]">
-            Don't just learn technology.{" "}
+            Don&apos;t just learn technology.
+            <span className="mt-2 block min-h-[1.15em]">
             <TextType text={["Build it.", "Master AI.", "Innovate.", "Create."]} as="span"
-              className="inline-block rounded-2xl bg-turquoise px-2 text-navy" typingSpeed={70} deletingSpeed={40} pauseDuration={2500} />
+              className="inline-block rounded-2xl bg-turquoise px-2 text-navy" typingSpeed={70} deletingSpeed={40} pauseDuration={2500} /></span>
           </h1>
           <p className="mt-5 max-w-xl text-pretty text-lg text-body-slate dark:text-muted-foreground">
             Learn robotics, AI, electronics, IoT, coding and emerging technologies through practical courses, real-world projects and the hardware you need to build them.

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Star, Heart, BookOpen, Bot, Radio, CircuitBoard, Code2, Brain, Glasses, Sparkles } from "lucide-react";
 import type { CourseCard } from "@/lib/landing-data";
@@ -30,12 +31,18 @@ export function CourseCardGrid({
   const free = c.is_free || c.price === 0;
   const discount = c.original_price && c.price ? Math.round((1 - c.price / c.original_price) * 100) : null;
   const reviews = c.total_reviews ?? 0;
+  const [imgBroken, setImgBroken] = useState(false);
+  const showImg = !!c.thumbnail_url && !imgBroken;
 
   return (
     <Link to="/course/$id" params={{ id: c.id }} className="group block h-full rounded-[20px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-teal">
       <article className="sticker sticker-hover flex h-full flex-col overflow-hidden">
         <div className={cn("relative grid aspect-[16/9] place-items-center border-b-2 border-navy", cat.tint)}>
-          <Icon size={64} strokeWidth={1.75} aria-hidden />
+          {showImg ? (
+            <img src={c.thumbnail_url!} alt="" loading="lazy" onError={() => setImgBroken(true)} className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <Icon size={64} strokeWidth={1.75} aria-hidden />
+          )}
           {lvl && (
             <span className={cn("absolute left-3 top-3 rounded-full border-2 border-navy px-2.5 py-0.5 text-xs font-semibold capitalize", LEVEL_TINT[lvl] ?? "bg-card text-foreground")}>{lvl}</span>
           )}

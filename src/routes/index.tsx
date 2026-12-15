@@ -310,7 +310,7 @@ function LandingPage() {
       <Hero />
 
       {/* Hardware Ecosystem Logo Loop Ticker */}
-      <section aria-label="Hardware Ecosystem Marquee" className="overflow-hidden border-y-2 border-navy bg-turquoise py-5">
+      <section aria-label="Hardware Ecosystem Marquee" className="overflow-hidden border-y-2 border-navy bg-turquoise py-5 dark:bg-[#2BA8A2]">
         <LogoLoop logos={hardwareLogos} direction="right" speed={50} gap={56} fadeOut pauseOnHover scaleOnHover />
       </section>
 

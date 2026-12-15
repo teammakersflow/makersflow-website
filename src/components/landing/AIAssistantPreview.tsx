@@ -63,7 +63,7 @@ export function AIAssistantPreview() {
             </span>
           </div>
           <div className="space-y-3 pt-4">
-            <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-sm border-2 border-navy bg-mint px-4 py-3 text-sm text-navy">
+            <p className="ml-auto max-w-[80%] rounded-2xl rounded-br-sm border-2 border-navy bg-mint px-4 py-3 text-sm text-mint-ink">
               My ultrasonic sensor keeps returning 0 — what should I check first?
             </p>
             <div className="max-w-[85%] rounded-2xl rounded-bl-sm border-2 border-dashed border-line px-4 py-3 text-sm text-slate">

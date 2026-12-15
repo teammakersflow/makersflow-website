@@ -10,22 +10,14 @@ export const Route = createFileRoute("/about")({
 });
 
 const VALUES = [
-  { icon: Lightbulb, title: "Curiosity first", text: "[One line on asking questions and exploring]", bg: "bg-butter", ink: "text-butter-ink" },
-  { icon: Wrench, title: "Learn by building", text: "[One line on hands-on kits and real projects]", bg: "bg-peach", ink: "text-peach-ink" },
-  { icon: Users, title: "Grow together", text: "[One line on the community and mentors]", bg: "bg-mint", ink: "text-mint-ink" },
-];
-
-const TEAM = [
-  { name: "[Name]", role: "[Role]" },
-  { name: "[Name]", role: "[Role]" },
-  { name: "[Name]", role: "[Role]" },
-  { name: "[Name]", role: "[Role]" },
+  { icon: Lightbulb, title: "Curiosity first", text: "Every build starts with a question.", bg: "bg-butter", ink: "text-butter-ink" },
+  { icon: Wrench, title: "Learn by building", text: "We learn by doing, not just by reading.", bg: "bg-peach", ink: "text-peach-ink" },
+  { icon: Users, title: "Grow together", text: "We learn and grow big as a group, all together.", bg: "bg-mint", ink: "text-mint-ink" },
 ];
 
 const FAQ = [
-  { q: "Who are MakersFlow courses for?", a: "[Age range and who the courses suit]" },
-  { q: "Do courses come with a kit?", a: "Some courses include a hands-on kit. You can add it to your cart from the course page. [Add delivery details]" },
-  { q: "What is the FLOW Bus?", a: "[Short description of the FLOW Bus and how to book it]" },
+  { q: "Do courses come with a kit?", a: "Some courses include a hands-on kit. You can add it to your cart from the course page." },
+  { q: "What is the FLOW Bus?", a: "The FLOW Bus is Edodwaja's lab on wheels: 'Wheels of Wisdom, where education meets innovation.' To bring it to your school, get in touch with us." },
   { q: "How do I get help with a course?", a: "Write to us at contact@edodwaja.com or call us, and our team will get back to you." },
 ];
 
@@ -41,7 +33,7 @@ function AboutPage() {
             Where Curiosity Meets Creativity, Learning and Innovation.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-body-slate dark:text-muted-foreground">
-            [Two lines on what MakersFlow is and who it is for]
+            MakersFlow is the hands-on learning platform by Edodwaja &ndash; The Real Education. We help students understand, learn and build technology.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <div className="sticker px-6 py-4">
@@ -59,11 +51,11 @@ function AboutPage() {
         <section className="sticker grid gap-8 p-8 md:grid-cols-2 md:p-12">
           <div>
             <h2 className="text-3xl font-bold">Our story</h2>
-            <p className="mt-4 text-body-slate dark:text-muted-foreground">[How and why MakersFlow started]</p>
+            <p className="mt-4 text-body-slate dark:text-muted-foreground">We&apos;re a young team from different technical and management backgrounds. We bring different experiences, perspectives and working styles, but we share one goal: to learn and grow big as a group, all together. That goal became Edodwaja &ndash; The Real Education, and MakersFlow is how we bring it to students.</p>
           </div>
           <div>
             <h2 className="text-3xl font-bold">Our mission</h2>
-            <p className="mt-4 text-body-slate dark:text-muted-foreground">[What MakersFlow wants every student to be able to do]</p>
+            <p className="mt-4 text-body-slate dark:text-muted-foreground">To make hands-on learning accessible to every student, and guide them through the whole journey of understanding and building technology. Teaching is also how we keep learning ourselves.</p>
           </div>
         </section>
 
@@ -78,20 +70,6 @@ function AboutPage() {
                 </div>
                 <h3 className="mt-4 text-xl font-bold">{v.title}</h3>
                 <p className="mt-2 text-body-slate dark:text-muted-foreground">{v.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Team */}
-        <section className="pb-16">
-          <h2 className="text-center text-3xl font-bold">Meet the team</h2>
-          <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {TEAM.map((m, i) => (
-              <div key={i} className="sticker p-6 text-center">
-                <div className="mx-auto grid size-20 place-items-center rounded-full border-2 border-navy bg-ice font-display text-2xl font-bold text-ice-ink">?</div>
-                <p className="mt-4 font-display text-lg font-semibold">{m.name}</p>
-                <p className="text-sm text-slate">{m.role}</p>
               </div>
             ))}
           </div>

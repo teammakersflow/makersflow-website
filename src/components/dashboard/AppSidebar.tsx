@@ -17,12 +17,15 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Heart,
+  ShoppingCart,
 } from "lucide-react";
 import { signOut } from "@/integrations/supabase/auth";
 import { cn } from "@/lib/utils";
 import { hasUnreadNotifications } from "@/lib/notifications";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/brand/Logo";
+import { CartIcon } from "@/components/store/CartIcon";
+import { useCart } from "@/lib/cart";
 
 /* MakersFlow redesign 2026 — student sidebar.
    Three groups (Learn, Shop, Account), active item = white card with a
@@ -47,6 +50,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Shop",
     items: [
       { label: "Kits", to: "/store", icon: ShoppingBag },
+      { label: "Cart", to: "/checkout", icon: ShoppingCart },
       { label: "Orders", to: "/orders", icon: Receipt },
     ],
   },
@@ -79,17 +83,25 @@ function NavLink({
   active,
   collapsed,
   dot,
+  badge,
 }: {
   item: NavItem;
   active: boolean;
   collapsed?: boolean;
   dot?: boolean;
+  /** A count shown next to the label (the cart's item count) */
+  badge?: number;
 }) {
+  const badgeText = badge && badge > 0 ? (badge > 99 ? "99+" : String(badge)) : null;
   const Icon = item.icon;
   return (
     <Link
       to={item.to}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? (badgeText ? `${item.label} (${badgeText})` : item.label) : undefined}
+      // Collapsed: only the icon shows, so name the link for screen readers
+      aria-label={
+        collapsed ? (badgeText ? `${item.label} (${badgeText} items)` : item.label) : undefined
+      }
       aria-current={active ? "page" : undefined}
       className={cn(
         "focus-ring relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] transition-colors",
@@ -104,9 +116,26 @@ function NavLink({
         {dot && (
           <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-card bg-orange" />
         )}
+        {collapsed && badgeText && (
+          <span
+            className="absolute -right-2.5 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-orange px-1 text-[10px] font-bold text-navy"
+            aria-hidden
+          >
+            {badgeText}
+          </span>
+        )}
       </span>
       {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && badgeText && (
+        <span
+          className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-orange px-2 text-xs font-bold text-navy"
+          aria-hidden
+        >
+          {badgeText}
+        </span>
+      )}
       {dot && <span className="sr-only">(new)</span>}
+      {badgeText && <span className="sr-only">({badgeText} items)</span>}
     </Link>
   );
 }
@@ -120,6 +149,7 @@ function NavGroups({
   unread: boolean;
   collapsed?: boolean;
 }) {
+  const { count: cartCount } = useCart();
   return (
     <nav aria-label="Student menu" className="flex flex-col gap-5">
       {GROUPS.map((g) => (
@@ -139,6 +169,7 @@ function NavGroups({
                   active={isActive(pathname, item.to)}
                   collapsed={collapsed}
                   dot={item.to === "/notifications" && unread}
+                  badge={item.to === "/checkout" ? cartCount : undefined}
                 />
               </li>
             ))}
@@ -231,15 +262,18 @@ export function AppSidebar() {
       {/* ── Phone top bar ─────────────────────────────────────────────── */}
       <header className="mf-app-topbar fixed inset-x-0 top-0 z-40 flex h-[64px] items-center justify-between border-b-2 border-line bg-background/90 px-4 backdrop-blur md:hidden">
         <Logo size="sm" />
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="focus-ring grid h-11 w-11 place-items-center rounded-full border-2 border-navy bg-turquoise text-navy dark:border-line"
-          aria-label="Open menu"
-          aria-expanded={mobileOpen}
-        >
-          <Menu className="h-5 w-5" aria-hidden />
-        </button>
+        <div className="flex items-center gap-3">
+          <CartIcon className="rounded-full border-2 border-navy bg-card dark:border-line" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="focus-ring grid h-11 w-11 place-items-center rounded-full border-2 border-navy bg-turquoise text-navy dark:border-line"
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+          >
+            <Menu className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
       </header>
 
       {/* ── Desktop sidebar ───────────────────────────────────────────── */}

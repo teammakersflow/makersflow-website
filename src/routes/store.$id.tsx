@@ -33,7 +33,7 @@ import {
   type Product,
 } from "@/lib/store-data";
 import { fetchShiprocketRate, parseEtdDays } from "@/lib/shipping";
-import { useCart, flyToCart } from "@/lib/cart";
+import { useCart, flyToCart, getCartIconRect } from "@/lib/cart";
 import { ImageCarousel } from "@/components/common/ImageCarousel";
 import { cn } from "@/lib/utils";
 
@@ -183,7 +183,7 @@ function ProductDetailPage() {
     if (!user) return requireSignIn();
 
     const from = heroRef.current?.getBoundingClientRect();
-    const to = cartIconRef.current?.getBoundingClientRect();
+    const to = getCartIconRect(cartIconRef.current);
     if (from && to) flyToCart({ fromRect: from, toRect: to, imageUrl: p.thumbnail_url });
 
     addItem(p, qty);

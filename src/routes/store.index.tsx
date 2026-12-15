@@ -142,7 +142,7 @@ function StorePage() {
                   building.
                 </p>
               </div>
-              <CartIcon />
+              <CartIcon floating={signedIn} />
             </div>
 
             {/* Search */}

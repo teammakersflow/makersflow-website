@@ -164,6 +164,20 @@ export function useCart(): CartCtx {
   return ctx;
 }
 
+/**
+ * Where the cart button is on screen right now. Several cart buttons can be on
+ * a page (phone top bar, Kits page corner); only one is visible at a time.
+ */
+export function getCartIconRect(fallback?: HTMLElement | null): DOMRect | undefined {
+  if (typeof document !== "undefined") {
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cart-icon]"))) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return r;
+    }
+  }
+  return fallback?.getBoundingClientRect();
+}
+
 /** Animate a thumbnail flying from a source rect to the cart icon. */
 export function flyToCart(opts: {
   fromRect: DOMRect;

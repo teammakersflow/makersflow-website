@@ -6,7 +6,6 @@ import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { Section, SectionHeading } from "@/components/landing/SectionHeading";
 import { TechnologyCard, type Technology } from "@/components/landing/TechnologyCard";
-import { LearningPathCard, type LearningPath } from "@/components/landing/LearningPathCard";
 import { CourseCardGrid } from "@/components/explore/CourseCardGrid";
 import { ProjectCard } from "@/components/landing/ProjectCard";
 import { StepsProjectsSection } from "@/components/landing/StepsProjectsSection";
@@ -113,37 +112,6 @@ const technologies: Technology[] = [
     description: "Design custom enclosures, mechanical chassis, and 3D print parts.",
     icon: "Hammer",
     cta: "Explore 3D Design",
-  },
-];
-
-const learningPaths: LearningPath[] = [
-  {
-    slug: "beginner",
-    step: "01",
-    title: "Beginner Maker",
-    description: "Start with zero experience. Learn circuits, simple coding, and basic mechanics.",
-    cta: "Start Path",
-  },
-  {
-    slug: "building",
-    step: "02",
-    title: "Project Builder",
-    description: "Assemble hardware kits, write embedded Python/C++, and interface sensors.",
-    cta: "Start Path",
-  },
-  {
-    slug: "ai",
-    step: "03",
-    title: "AI Specialist",
-    description: "Train vision models, deploy edge AI, and build smart autonomous systems.",
-    cta: "Start Path",
-  },
-  {
-    slug: "engineer",
-    step: "04",
-    title: "Hardware Engineer",
-    description: "Design custom PCBs, program microcontrollers, and deploy production hardware.",
-    cta: "Start Path",
   },
 ];
 
@@ -342,16 +310,6 @@ function LandingPage() {
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {technologies.map((technology) => (
             <TechnologyCard key={technology.slug} technology={technology} />
-          ))}
-        </div>
-      </Section>
-
-      {/* Learning Paths */}
-      <Section>
-        <SectionHeading eyebrow="Learning paths" title="Where Do You Want to Start?" />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {learningPaths.map((path) => (
-            <LearningPathCard key={path.slug} path={path} />
           ))}
         </div>
       </Section>

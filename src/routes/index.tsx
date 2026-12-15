@@ -6,7 +6,6 @@ import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { Section, SectionHeading } from "@/components/landing/SectionHeading";
 import { TechnologyCard, type Technology } from "@/components/landing/TechnologyCard";
-import { CourseCardGrid } from "@/components/explore/CourseCardGrid";
 import { ProjectCard } from "@/components/landing/ProjectCard";
 import { StepsProjectsSection } from "@/components/landing/StepsProjectsSection";
 import { StoreDemo } from "@/components/landing/StoreDemo";
@@ -19,7 +18,6 @@ import { Footer } from "@/components/landing/Footer";
 import LogoLoop from "@/components/LogoLoop";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/integrations/supabase/auth";
-import { fetchFeaturedCourses } from "@/lib/landing-data";
 import { courseService } from "@/lib/courseService";
 
 const title = "MakersFlow — Learn, Build & Create with Robotics, AI, IoT & Electronics";
@@ -174,12 +172,6 @@ function LandingPage() {
     }
   }, [loading, user, navigate]);
 
-  const { data: featuredCourses = [] } = useQuery({
-    queryKey: ["landing", "featured-courses"],
-    queryFn: fetchFeaturedCourses,
-    staleTime: 60_000,
-  });
-
   const { data: projectCourses = [] } = useQuery({
     queryKey: ["landing", "project-courses"],
     queryFn: async () => {
@@ -253,25 +245,6 @@ function LandingPage() {
           {technologies.map((technology) => (
             <TechnologyCard key={technology.slug} technology={technology} />
           ))}
-        </div>
-      </Section>
-
-      {/* Featured Courses */}
-      <Section className="bg-cloud dark:bg-card">
-        <SectionHeading
-          title="Learn Skills. Build Projects."
-          subtitle="Short, practical courses designed around what you can actually build."
-          action={
-            <Button asChild variant="secondary">
-              <Link to="/explore">
-                All courses
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredCourses.slice(0, 6).map((course, i) => <CourseCardGrid key={course.id} c={course} index={i} />)}
         </div>
       </Section>
 

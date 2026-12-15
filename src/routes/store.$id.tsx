@@ -94,6 +94,9 @@ function ProductDetailPage() {
   const [added, setAdded] = useState(false);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
+  // Same as PageShell: only float the cart once running in the browser.
+  const mounted = useMounted();
+  const signedIn = mounted && !!user;
 
   const productQ = useQuery({
     queryKey: ["store", "product", id],
@@ -224,7 +227,7 @@ function ProductDetailPage() {
               </li>
             </ol>
           </nav>
-          <CartIcon />
+          <CartIcon floating={signedIn} />
         </div>
 
         <div className="grid gap-10 lg:grid-cols-2">

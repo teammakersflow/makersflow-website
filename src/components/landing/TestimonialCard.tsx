@@ -2,11 +2,11 @@ import { Quote } from "lucide-react";
 
 export type Testimonial = { quote: string; name: string; role: string };
 
-// Placeholders until real, approved quotes are available. Never invent quotes.
+// Real quotes from Edodwaja students. Photos left out on purpose.
 const defaultTestimonials: Testimonial[] = [
-  { quote: "[Real quote from a student, with permission]", name: "[Name]", role: "[Class / City]" },
-  { quote: "[Real quote from an educator, with permission]", name: "[Name]", role: "[School]" },
-  { quote: "[Real quote from a parent, with permission]", name: "[Name]", role: "[City]" },
+  { quote: "The Arduino course was awesome. I wish you conduct many courses in future. Thank you!", name: "Navya", role: "10th grade" },
+  { quote: "I've enhanced my understanding of robotics. Grateful for this valuable learning opportunity.", name: "Sruthi", role: "9th grade" },
+  { quote: "I have learned so much about Arduino and had a great time learning it. I gained more knowledge while doing assignments.", name: "Ranjith", role: "Student" },
 ];
 
 export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {

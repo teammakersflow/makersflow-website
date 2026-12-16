@@ -6,8 +6,6 @@ import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { Section, SectionHeading } from "@/components/landing/SectionHeading";
 import { TechnologyCard, type Technology } from "@/components/landing/TechnologyCard";
-import { LearningPathCard, type LearningPath } from "@/components/landing/LearningPathCard";
-import { CourseCardGrid } from "@/components/explore/CourseCardGrid";
 import { ProjectCard } from "@/components/landing/ProjectCard";
 import { StepsProjectsSection } from "@/components/landing/StepsProjectsSection";
 import { StoreDemo } from "@/components/landing/StoreDemo";
@@ -16,12 +14,10 @@ import { AIAssistantPreview } from "@/components/landing/AIAssistantPreview";
 import { StatsSection } from "@/components/landing/StatsSection";
 import { CTASection } from "@/components/landing/CtaSection";
 import { TestimonialGrid } from "@/components/landing/TestimonialCard";
-import { Icon } from "@/components/landing/icon";
 import { Footer } from "@/components/landing/Footer";
 import LogoLoop from "@/components/LogoLoop";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/integrations/supabase/auth";
-import { fetchFeaturedCourses } from "@/lib/landing-data";
 import { courseService } from "@/lib/courseService";
 
 const title = "MakersFlow — Learn, Build & Create with Robotics, AI, IoT & Electronics";
@@ -116,70 +112,6 @@ const technologies: Technology[] = [
   },
 ];
 
-const learningPaths: LearningPath[] = [
-  {
-    slug: "beginner",
-    step: "01",
-    title: "Beginner Maker",
-    description: "Start with zero experience. Learn circuits, simple coding, and basic mechanics.",
-    cta: "Start Path",
-  },
-  {
-    slug: "building",
-    step: "02",
-    title: "Project Builder",
-    description: "Assemble hardware kits, write embedded Python/C++, and interface sensors.",
-    cta: "Start Path",
-  },
-  {
-    slug: "ai",
-    step: "03",
-    title: "AI Specialist",
-    description: "Train vision models, deploy edge AI, and build smart autonomous systems.",
-    cta: "Start Path",
-  },
-  {
-    slug: "engineer",
-    step: "04",
-    title: "Hardware Engineer",
-    description: "Design custom PCBs, program microcontrollers, and deploy production hardware.",
-    cta: "Start Path",
-  },
-];
-
-const storeCategories = [
-  {
-    slug: "robotics-kits",
-    name: "Robotics Kits",
-    description: "Complete kits with motors, chassis, wheels, and control boards.",
-    icon: "Bot",
-  },
-  {
-    slug: "electronics",
-    name: "Electronics & Sensors",
-    description: "Breadboards, resistors, OLED displays, and environmental sensors.",
-    icon: "CircuitBoard",
-  },
-  {
-    slug: "iot-modules",
-    name: "IoT & Microcontrollers",
-    description: "ESP32, Arduino Uno, Raspberry Pi Pico, and Wi-Fi modules.",
-    icon: "Radio",
-  },
-  {
-    slug: "ai-hardware",
-    name: "AI & Camera Kits",
-    description: "Edge AI cameras, neural accelerators, and OpenCV kits.",
-    icon: "Brain",
-  },
-  {
-    slug: "components",
-    name: "Tools & Components",
-    description: "Soldering irons, jumpers, battery packs, and hardware tools.",
-    icon: "Wrench",
-  },
-];
-
 const howItWorks = [
   {
     step: "Step 01",
@@ -200,30 +132,6 @@ const howItWorks = [
     step: "Step 04",
     title: "Showcase & Compete",
     description: "Publish your build and join our challenges.",
-  },
-];
-
-const communityProjects = [
-  {
-    slug: "autonomous-rover",
-    title: "Autonomous Obstacle Avoiding Rover",
-    creator: "[Maker name]",
-    technologies: ["Arduino", "Ultrasonic", "Robotics"],
-    image: "/course-thumbnails/arduino-uno-q-spotted-in-the-wild-v0-badkp3lmibwf1.webp",
-  },
-  {
-    slug: "smart-plant-monitor",
-    title: "IoT Smart Agriculture Monitor",
-    creator: "[Maker name]",
-    technologies: ["ESP32", "Sensors", "IoT"],
-    image: "/course-thumbnails/EC-IoT-Internet-of-Things-750.webp",
-  },
-  {
-    slug: "gesture-control-arm",
-    title: "AI Vision Gesture Arm",
-    creator: "[Maker name]",
-    technologies: ["Python", "OpenCV", "AI"],
-    image: "/course-thumbnails/aiml003-1024x640.webp",
   },
 ];
 
@@ -263,12 +171,6 @@ function LandingPage() {
       navigate({ to: "/dashboard", replace: true });
     }
   }, [loading, user, navigate]);
-
-  const { data: featuredCourses = [] } = useQuery({
-    queryKey: ["landing", "featured-courses"],
-    queryFn: fetchFeaturedCourses,
-    staleTime: 60_000,
-  });
 
   const { data: projectCourses = [] } = useQuery({
     queryKey: ["landing", "project-courses"],
@@ -310,7 +212,7 @@ function LandingPage() {
       <Hero />
 
       {/* Hardware Ecosystem Logo Loop Ticker */}
-      <section aria-label="Hardware Ecosystem Marquee" className="overflow-hidden border-y-2 border-navy bg-turquoise py-5">
+      <section aria-label="Hardware Ecosystem Marquee" className="overflow-hidden border-y-2 border-navy bg-turquoise py-5 dark:bg-[#2BA8A2]">
         <LogoLoop logos={hardwareLogos} direction="right" speed={50} gap={56} fadeOut pauseOnHover scaleOnHover />
       </section>
 
@@ -346,72 +248,11 @@ function LandingPage() {
         </div>
       </Section>
 
-      {/* Learning Paths */}
-      <Section>
-        <SectionHeading eyebrow="Learning paths" title="Where Do You Want to Start?" />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {learningPaths.map((path) => (
-            <LearningPathCard key={path.slug} path={path} />
-          ))}
-        </div>
-      </Section>
-
-      {/* Featured Courses */}
-      <Section className="bg-cloud dark:bg-card">
-        <SectionHeading
-          title="Learn Skills. Build Projects."
-          subtitle="Short, practical courses designed around what you can actually build."
-          action={
-            <Button asChild variant="secondary">
-              <Link to="/explore">
-                All courses
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredCourses.slice(0, 6).map((course, i) => <CourseCardGrid key={course.id} c={course} index={i} />)}
-        </div>
-      </Section>
-
       {/* Projects */}
       <StepsProjectsSection projectCourses={projectCourses} />
 
       {/* Store Demo Showcase */}
       <StoreDemo />
-
-      {/* Store Categories */}
-      <Section className="bg-cloud dark:bg-card">
-        <SectionHeading
-          eyebrow="Store"
-          title="Everything You Need to Build."
-          subtitle="From your first circuit to your next robot, get the hardware and tools you need to turn ideas into reality."
-          action={
-            <Button asChild variant="secondary">
-              <Link to="/store">
-                Visit the store
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {storeCategories.map((category) => (
-            <Link
-              key={category.slug}
-              to="/store"
-              className="sticker sticker-hover group p-6"
-            >
-              <span className="grid size-12 place-items-center rounded-2xl border-2 border-navy bg-butter text-butter-ink transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                <Icon name={category.icon} className="size-5" />
-              </span>
-              <h3 className="mt-5 font-display text-lg font-semibold">{category.name}</h3>
-              <p className="mt-2 text-sm text-body-slate dark:text-muted-foreground">{category.description}</p>
-            </Link>
-          ))}
-        </div>
-      </Section>
 
       {/* AI Assistant Preview */}
       <Section>
@@ -437,53 +278,6 @@ function LandingPage() {
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
-        </div>
-      </Section>
-
-      {/* Community */}
-      <Section>
-        <SectionHeading
-          eyebrow="Community"
-          title="Made by Makers."
-          subtitle="See what other creators are building, share your projects and get inspired."
-          action={
-            <Button asChild variant="secondary">
-              <Link to="/community">
-                View Community
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {communityProjects.map((item) => (
-            <article
-              key={item.slug}
-              className="sticker sticker-hover overflow-hidden"
-            >
-              <img
-                src={item.image}
-                alt={`${item.title} by ${item.creator}`}
-                loading="lazy"
-                width={900}
-                height={640}
-                className="aspect-[16/10] w-full object-cover"
-              />
-              <div className="p-5">
-                <h3 className="font-display text-base font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm text-body-slate dark:text-muted-foreground">
-                  Built by {item.creator} · {item.technologies.join(" · ")}
-                </p>
-                <Link
-                  to="/community"
-                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-display text-sm font-semibold text-teal"
-                >
-                  View Project
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          ))}
         </div>
       </Section>
 

@@ -83,7 +83,7 @@ function NotificationsPage() {
         if (!active) return;
         setNotifications(data);
         setLoading(false);
-        markNotificationsAsRead(user.id);
+        markNotificationsAsRead(user.id, data);
       })
       .catch((err) => {
         if (!active) return;
@@ -192,7 +192,7 @@ function NotificationsPage() {
                 return (
                   <article
                     key={n.id}
-                    className={`group relative flex gap-4 rounded-[20px] border-2 bg-card p-5 transition-colors ${n.is_read ? "border-line" : "border-navy dark:border-turquoise"}`}
+                    className={`group relative flex gap-4 rounded-[20px] border-2 bg-card p-5 transition-colors ${n.is_read ? "border-line" : "border-navy dark:border-[var(--mf-shadow)]"}`}
                   >
                     <div
                       className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${meta.className}`}

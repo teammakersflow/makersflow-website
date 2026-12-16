@@ -33,7 +33,7 @@ import {
   type Product,
 } from "@/lib/store-data";
 import { fetchShiprocketRate, parseEtdDays } from "@/lib/shipping";
-import { useCart, flyToCart } from "@/lib/cart";
+import { useCart, flyToCart, getCartIconRect } from "@/lib/cart";
 import { ImageCarousel } from "@/components/common/ImageCarousel";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +94,9 @@ function ProductDetailPage() {
   const [added, setAdded] = useState(false);
   const heroRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
+  // Same as PageShell: only float the cart once running in the browser.
+  const mounted = useMounted();
+  const signedIn = mounted && !!user;
 
   const productQ = useQuery({
     queryKey: ["store", "product", id],
@@ -180,7 +183,7 @@ function ProductDetailPage() {
     if (!user) return requireSignIn();
 
     const from = heroRef.current?.getBoundingClientRect();
-    const to = cartIconRef.current?.getBoundingClientRect();
+    const to = getCartIconRect(cartIconRef.current);
     if (from && to) flyToCart({ fromRect: from, toRect: to, imageUrl: p.thumbnail_url });
 
     addItem(p, qty);
@@ -224,7 +227,7 @@ function ProductDetailPage() {
               </li>
             </ol>
           </nav>
-          <CartIcon />
+          <CartIcon floating={signedIn} />
         </div>
 
         <div className="grid gap-10 lg:grid-cols-2">

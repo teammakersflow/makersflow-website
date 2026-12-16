@@ -50,7 +50,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [bump, setBump] = useState(0);
   const cartIconRef = useRef<HTMLElement | null>(null);
-  const loaded = useRef(false);
+  // True once the saved cart has been read back. Saving waits for it, so the
+  // empty starting list never overwrites the saved cart.
+  const [hydrated, setHydrated] = useState(false);
 
   // hydrate from localStorage on mount (client-only)
   useEffect(() => {
@@ -68,18 +70,43 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     } finally {
-      loaded.current = true;
+      setHydrated(true);
     }
   }, []);
 
+  // Empty the cart when the user logs out (or deletes their account), so the
+  // next person on this browser doesn't see it. Session expiry does not log
+  // out, so it keeps the cart. Also follow a cart emptied in another tab.
   useEffect(() => {
-    if (!loaded.current) return;
+    const onLogout = () => {
+      setItems([]);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue === null) setItems([]);
+    };
+    window.addEventListener("makersflow:logout", onLogout);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("makersflow:logout", onLogout);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      // An empty cart is stored as "no key", so other tabs can tell it was emptied.
+      if (items.length === 0) localStorage.removeItem(STORAGE_KEY);
+      else localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
       /* ignore */
     }
-  }, [items]);
+  }, [items, hydrated]);
 
   const value = useMemo<CartCtx>(() => {
     const count = cartCount(items);
@@ -135,6 +162,20 @@ export function useCart(): CartCtx {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useCart must be used inside <CartProvider>");
   return ctx;
+}
+
+/**
+ * Where the cart button is on screen right now. Several cart buttons can be on
+ * a page (phone top bar, Kits page corner); only one is visible at a time.
+ */
+export function getCartIconRect(fallback?: HTMLElement | null): DOMRect | undefined {
+  if (typeof document !== "undefined") {
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cart-icon]"))) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return r;
+    }
+  }
+  return fallback?.getBoundingClientRect();
 }
 
 /** Animate a thumbnail flying from a source rect to the cart icon. */

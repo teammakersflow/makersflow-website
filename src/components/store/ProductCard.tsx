@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Cpu, BookOpen, Shirt, Package, Heart, Eye, Bell } from "lucide-react";
 import { toast } from "sonner";
-import { useCart, flyToCart } from "@/lib/cart";
+import { useCart, flyToCart, getCartIconRect } from "@/lib/cart";
 import { formatPrice, type Product } from "@/lib/store-data";
 import { cn } from "@/lib/utils";
 import { Chip } from "@/components/mf";
@@ -146,7 +146,7 @@ export function ProductCard({
     }
 
     const from = thumbRef.current?.getBoundingClientRect();
-    const to = cartIconRef.current?.getBoundingClientRect();
+    const to = getCartIconRect(cartIconRef.current);
     if (from && to) {
       flyToCart({ fromRect: from, toRect: to, imageUrl: p.thumbnail_url });
     }

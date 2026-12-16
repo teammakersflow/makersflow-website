@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 /**
  * Cart button with the item count.
  * `floating`: stays fixed at the top right while the page scrolls (used on the
- * Kits pages when signed in, where there is no sticky header with a cart).
- * On phones it sits inside the fixed top bar, to the left of the menu button.
+ * Kits pages when signed in). Desktop only: on phones the sidebar's top bar
+ * already has a cart button.
  */
 export function CartIcon({
   className,
@@ -47,6 +47,7 @@ export function CartIcon({
   return (
     <Link
       ref={localRef}
+      data-cart-icon
       {...(signedOut
         ? { to: "/login" as const, search: { redirect: "/checkout" } }
         : { to: "/checkout" as const })}
@@ -55,7 +56,7 @@ export function CartIcon({
         "relative grid h-11 w-11 place-items-center rounded-xl border border-border bg-card text-foreground transition-all hover:bg-secondary hover:border-primary/30",
         count > 0 && "border-primary/25 bg-primary/5",
         floating &&
-          "fixed right-[72px] top-[10px] z-[41] border-2 border-navy bg-card hover:bg-card md:right-6 md:top-6 md:z-30 md:shadow-sticker dark:border-line",
+          "hidden border-2 border-navy bg-card shadow-sticker hover:bg-card md:fixed md:right-6 md:top-6 md:z-30 md:grid dark:border-line",
         className,
       )}
     >

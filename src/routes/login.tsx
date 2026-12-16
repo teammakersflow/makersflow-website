@@ -225,7 +225,7 @@ const onForgot = async () => {
           <button
             type="button"
             onClick={onForgot}
-            className="font-medium text-primary hover:underline"
+            className="font-semibold text-teal underline-offset-4 hover:underline"
           >
             Forgot password?
           </button>

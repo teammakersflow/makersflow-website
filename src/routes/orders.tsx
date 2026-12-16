@@ -83,7 +83,6 @@ function trackingCode(order: unknown): string | null {
   );
 }
 
-
 export const Route = createFileRoute("/orders")({
   head: () => ({ meta: [{ title: "My Orders — MakersFlow" }] }),
   component: OrdersPage,
@@ -152,19 +151,19 @@ type Invoice = {
 };
 
 const STATUS_STYLES: Record<string, string> = {
-  paid: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-  pending: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
-  failed: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20",
-  shipped: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
-  delivered: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20",
-  cancelled: "bg-secondary text-secondary-foreground border border-border",
-  active: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-  revoked: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20",
-  refunded: "bg-secondary text-secondary-foreground border border-border",
-  refund_requested: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20",
-  captured: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
-  processing: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20",
-  completed: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
+  paid: "bg-sprout text-sprout-ink",
+  pending: "bg-butter text-butter-ink",
+  failed: "bg-peach text-peach-ink",
+  shipped: "bg-ice text-ice-ink",
+  delivered: "bg-mint text-mint-ink",
+  cancelled: "bg-cloud text-foreground border border-line",
+  active: "bg-sprout text-sprout-ink",
+  revoked: "bg-peach text-peach-ink",
+  refunded: "bg-cloud text-foreground border border-line",
+  refund_requested: "bg-butter text-butter-ink",
+  captured: "bg-sprout text-sprout-ink",
+  processing: "bg-ice text-ice-ink",
+  completed: "bg-sprout text-sprout-ink",
 };
 
 // ── Order card ─────────────────────────────────────────────────────────────
@@ -205,17 +204,23 @@ function OrderCard({
     const seller = await fetchSellerSettings();
 
     // Fetch real hsn_code from DB for courses/products if missing on order items
-    const courseIds = items.filter((i: any) => i.is_course && (i.course_id || i.id)).map((i: any) => i.course_id || i.id);
+    const courseIds = items
+      .filter((i: any) => i.is_course && (i.course_id || i.id))
+      .map((i: any) => i.course_id || i.id);
     const productIds = items.filter((i: any) => !i.is_course && i.id).map((i: any) => i.id);
 
     const hsnMap = new Map<string, string>();
     if (courseIds.length > 0) {
       const cRows = await courseService.getCoursesByIds(courseIds);
-      cRows?.forEach((r: any) => { if (r.hsn_code) hsnMap.set(String(r.id), r.hsn_code); });
+      cRows?.forEach((r: any) => {
+        if (r.hsn_code) hsnMap.set(String(r.id), r.hsn_code);
+      });
     }
     if (productIds.length > 0) {
       const pRows = await productService.getProductsByIds(productIds);
-      pRows?.forEach((r: any) => { if (r.hsn_code) hsnMap.set(String(r.id), r.hsn_code); });
+      pRows?.forEach((r: any) => {
+        if (r.hsn_code) hsnMap.set(String(r.id), r.hsn_code);
+      });
     }
 
     const invoiceItems: InvoiceLineItem[] = items.map((item: any) => {
@@ -235,15 +240,26 @@ function OrderCard({
       };
     });
 
-    const shippingAddr: InvoiceAddress | undefined = (order as any).shipping_address ? {
-      name: (order as any).shipping_address.name || (order as any).shipping_address.full_name || "Customer",
-      line1: (order as any).shipping_address.line1 || (order as any).shipping_address.address || "Address",
-      line2: (order as any).shipping_address.line2 || "",
-      city: (order as any).shipping_address.city || "City",
-      state: (order as any).shipping_address.state || "Andhra Pradesh",
-      pincode: (order as any).shipping_address.pincode || (order as any).shipping_address.postal_code || "",
-      phone: (order as any).shipping_address.phone || "",
-    } : undefined;
+    const shippingAddr: InvoiceAddress | undefined = (order as any).shipping_address
+      ? {
+          name:
+            (order as any).shipping_address.name ||
+            (order as any).shipping_address.full_name ||
+            "Customer",
+          line1:
+            (order as any).shipping_address.line1 ||
+            (order as any).shipping_address.address ||
+            "Address",
+          line2: (order as any).shipping_address.line2 || "",
+          city: (order as any).shipping_address.city || "City",
+          state: (order as any).shipping_address.state || "Andhra Pradesh",
+          pincode:
+            (order as any).shipping_address.pincode ||
+            (order as any).shipping_address.postal_code ||
+            "",
+          phone: (order as any).shipping_address.phone || "",
+        }
+      : undefined;
 
     const billingAddr: InvoiceAddress = shippingAddr || {
       name: "Customer",
@@ -257,15 +273,20 @@ function OrderCard({
       invoiceNumber: finalInv.invoice_number,
       invoiceDate: new Date(order.created_at || Date.now()),
       paymentId: (order as any).razorpay_payment_id || order.id,
-      items: invoiceItems.length > 0 ? invoiceItems : [{
-        description: "MakersFlow Order",
-        hsnSac: "999294",
-        isService: true,
-        quantity: 1,
-        unitPrice: Number(finalInv.total_amount || order.total_amount),
-        discountAmount: Number(order.discount_amount || 0),
-        gstRate: 18,
-      }],
+      items:
+        invoiceItems.length > 0
+          ? invoiceItems
+          : [
+              {
+                description: "MakersFlow Order",
+                hsnSac: "999294",
+                isService: true,
+                quantity: 1,
+                unitPrice: Number(finalInv.total_amount || order.total_amount),
+                discountAmount: Number(order.discount_amount || 0),
+                gstRate: 18,
+              },
+            ],
       billingAddress: billingAddr,
       shippingAddress: shippingAddr,
       shippingFee: 0,
@@ -284,22 +305,22 @@ function OrderCard({
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+    <div className="overflow-hidden rounded-[20px] border-2 border-navy bg-card dark:border-line">
       <div
-        className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 cursor-pointer hover:bg-secondary/30 transition-colors"
+        className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 cursor-pointer hover:bg-cloud/30 transition-colors"
         onClick={() => setExpanded((e) => !e)}
       >
         <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10">
-            <Package className="h-5 w-5 text-primary" />
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint">
+            <Package className="h-5 w-5 text-teal" />
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground">
+            <p className="font-display text-base font-semibold text-foreground">
               {/* FIX: the app prints the full id; truncating to 8 chars here
                   meant support could not match a web order to an app order. */}
               Order #{order.id.toUpperCase()}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-slate">
               {new Date(order.created_at).toLocaleString("en-IN", {
                 day: "numeric",
                 month: "short",
@@ -317,7 +338,7 @@ function OrderCard({
                 e.stopPropagation();
                 downloadInvoice(invoice);
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-cloud transition-colors"
             >
               <Download className="h-3.5 w-3.5" /> Invoice
             </button>
@@ -331,7 +352,7 @@ function OrderCard({
                 url: window.location.href,
               });
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-cloud transition-colors"
             title="Share order summary"
           >
             <Share2 className="h-3.5 w-3.5" /> Share
@@ -339,7 +360,7 @@ function OrderCard({
           <span
             className={cn(
               "rounded-full px-3 py-1 text-xs font-semibold capitalize",
-              STATUS_STYLES[order.status] ?? "bg-gray-100 text-gray-700",
+              STATUS_STYLES[order.status] ?? "bg-cloud text-slate",
             )}
           >
             {order.status}
@@ -348,22 +369,22 @@ function OrderCard({
             {formatPrice(order.total_amount)}
           </span>
           {expanded ? (
-            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+            <ChevronUp className="h-4 w-4 text-slate" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            <ChevronDown className="h-4 w-4 text-slate" />
           )}
         </div>
       </div>
       {expanded && (
-        <div className="border-t border-border px-5 py-4 space-y-4">
+        <div className="border-t border-line px-5 py-4 space-y-4">
           {/* Delivery Tracking Stepper for Physical Product Orders */}
           {items.some((i) => !i.is_course) && (
-            <div className="rounded-xl border border-border bg-secondary/30 p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="rounded-xl border border-line bg-cloud/30 p-4 space-y-3">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate">
                 <span className="flex items-center gap-1.5">
-                  <Truck className="h-4 w-4 text-primary" /> Delivery Status
+                  <Truck className="h-4 w-4 text-teal" /> Delivery Status
                 </span>
-                <span className="text-primary font-bold capitalize">{order.status}</span>
+                <span className="text-teal font-bold capitalize">{order.status}</span>
               </div>
               {/* ── FIX ────────────────────────────────────────────────────
                   The web showed four steps (Placed / Shipped / Out for Delivery
@@ -383,8 +404,8 @@ function OrderCard({
                         className={cn(
                           "grid h-7 w-7 place-items-center rounded-full text-xs font-bold transition-all",
                           done
-                            ? "bg-primary text-primary-foreground shadow-sm"
-                            : "bg-secondary text-muted-foreground border border-border",
+                            ? "border-2 border-navy bg-turquoise text-navy"
+                            : "border-2 border-line bg-cloud text-slate",
                         )}
                       >
                         {done ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
@@ -392,7 +413,7 @@ function OrderCard({
                       <span
                         className={cn(
                           "text-[11px] font-medium leading-tight",
-                          done ? "text-foreground font-semibold" : "text-muted-foreground",
+                          done ? "text-foreground font-semibold" : "text-slate",
                         )}
                       >
                         {step.label}
@@ -404,14 +425,15 @@ function OrderCard({
 
               {/* Shiprocket Live Tracking Metadata Display */}
               {trackingCode(order) && (
-                <div className="mt-3 rounded-lg border border-border/80 bg-background p-3 text-xs flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-3 rounded-lg border border-line/80 bg-background p-3 text-xs flex flex-wrap items-center justify-between gap-2">
                   <div className="space-y-0.5">
                     <p className="font-semibold text-foreground">
-                      Courier: {(order as any).courier_name || (order as any).shipping_details?.courier || "Shiprocket Express"}
+                      Courier:{" "}
+                      {(order as any).courier_name ||
+                        (order as any).shipping_details?.courier ||
+                        "Shiprocket Express"}
                     </p>
-                    <p className="font-mono text-muted-foreground">
-                      AWB: {trackingCode(order)}
-                    </p>
+                    <p className="font-mono text-slate">AWB: {trackingCode(order)}</p>
                   </div>
                   <a
                     href={
@@ -420,7 +442,7 @@ function OrderCard({
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-lg bg-mint px-3 py-1.5 text-xs font-semibold text-teal hover:bg-mint transition-colors"
                   >
                     <ExternalLink className="h-3.5 w-3.5" /> Track Live Package
                   </a>
@@ -436,32 +458,30 @@ function OrderCard({
                   <span
                     className={cn(
                       "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase",
-                      item.is_course
-                        ? "bg-primary/10 text-primary"
-                        : "bg-secondary text-muted-foreground",
+                      item.is_course ? "bg-mint text-teal" : "bg-cloud text-slate",
                     )}
                   >
                     {item.is_course ? "Course" : "Product"}
                   </span>
                   <span className="font-medium text-foreground">{item.title}</span>
-                  {item.qty > 1 && <span className="text-muted-foreground">× {item.qty}</span>}
+                  {item.qty > 1 && <span className="text-slate">× {item.qty}</span>}
                 </div>
                 <span className="font-semibold">{formatPrice(item.price * item.qty)}</span>
               </div>
             ))}
           </div>
-          <div className="rounded-xl bg-secondary/40 p-3 space-y-1.5 text-sm">
+          <div className="rounded-xl bg-cloud/40 p-3 space-y-1.5 text-sm">
             {order.discount_amount > 0 && (
-              <div className="flex justify-between text-emerald-600">
+              <div className="flex justify-between text-sprout-ink">
                 <span>Coupon {order.coupon_code && `(${order.coupon_code})`}</span>
                 <span>−{formatPrice(order.discount_amount)}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span className="text-muted-foreground">GST</span>
+              <span className="text-slate">GST</span>
               <span>{formatPrice(order.tax_amount)}</span>
             </div>
-            <div className="flex justify-between font-bold border-t border-border pt-1">
+            <div className="flex justify-between font-bold border-t border-line pt-1">
               <span>Total</span>
               <span>{formatPrice(order.total_amount)}</span>
             </div>
@@ -470,12 +490,14 @@ function OrderCard({
             {(order.status === "paid" || order.status === "completed" || invoice) && (
               <button
                 onClick={() => downloadInvoice(invoice)}
-                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-secondary transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-foreground hover:bg-cloud transition-colors cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" /> Download Tax Invoice
               </button>
             )}
-            {(order.status === "paid" || order.status === "completed" || order.status === "delivered") && (
+            {(order.status === "paid" ||
+              order.status === "completed" ||
+              order.status === "delivered") && (
               <button
                 onClick={async () => {
                   const reason = window.prompt("Please enter the reason for your refund request:");
@@ -495,14 +517,14 @@ function OrderCard({
                   }
                 }}
                 disabled={refunding}
-                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-peach-ink hover:bg-peach transition-colors cursor-pointer"
               >
                 <RefreshCw className={cn("h-3.5 w-3.5", refunding && "animate-spin")} />
                 {refunding ? "Submitting..." : "Request Refund"}
               </button>
             )}
             {order.status === "refund_requested" && (
-              <span className="flex items-center gap-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-xs font-semibold text-amber-600">
+              <span className="flex items-center gap-1.5 rounded-lg bg-butter px-3 py-2 text-xs font-semibold text-butter-ink">
                 <Clock className="h-3.5 w-3.5" /> Refund Under Review
               </span>
             )}
@@ -513,7 +535,7 @@ function OrderCard({
                   key={item.course_id}
                   to="/course/$id"
                   params={{ id: String(item.course_id) }}
-                  className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-teal hover:bg-cloud transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Go to {item.title}
                 </Link>
@@ -543,7 +565,7 @@ function OrdersPage() {
     const updated = await orderService.requestRefund(orderId, reason);
     toast.success("Refund request submitted successfully");
     setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: "refund_requested" } : o))
+      prev.map((o) => (o.id === orderId ? { ...o, status: "refund_requested" } : o)),
     );
     setRefunds((prev) => [
       {
@@ -563,10 +585,7 @@ function OrdersPage() {
     if (!user) return;
     setLoading(true);
 
-    Promise.all([
-      orderService.getMyOrders(),
-      enrollmentService.getMyEnrollments(),
-    ])
+    Promise.all([orderService.getMyOrders(), enrollmentService.getMyEnrollments()])
       .then(([rawOrders, enrList]) => {
         const orderList: Order[] = (rawOrders ?? []).map((ord) => {
           let items: OrderItem[] = [];
@@ -680,10 +699,7 @@ function OrdersPage() {
             user_id: user.id,
             amount: ord.total_amount,
             status: ord.status,
-            reason:
-              ord.status === "refund_requested"
-                ? "Refund under review"
-                : "Order refunded",
+            reason: ord.status === "refund_requested" ? "Refund under review" : "Order refunded",
             razorpay_refund_id: (ord as any).refund_id ?? null,
             created_at: ord.created_at,
           }));
@@ -709,10 +725,10 @@ function OrdersPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="flex min-h-screen w-full bg-background">
+      <div className="flex min-h-screen w-full flex-col bg-background md:flex-row">
         <AppSidebar />
         <div className="grid flex-1 place-items-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+          <div className="h-[32px] w-[32px] animate-spin rounded-full border-4 border-line border-t-turquoise" />
         </div>
       </div>
     );
@@ -731,62 +747,74 @@ function OrdersPage() {
   ];
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="flex min-h-screen w-full flex-col bg-background md:flex-row">
       <AppSidebar />
-      <main className="flex-1">
-        <div className="mx-auto max-w-4xl px-4 py-6 md:px-8 md:py-10">
+      <main className="min-w-0 flex-1 pb-24 md:pb-0">
+        <div className="mx-auto max-w-[1040px] px-4 py-6 sm:px-6 lg:py-10">
           <header className="mb-6">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">
-              Purchase History
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-teal">
+              Purchase history
             </p>
-            <h1 className="mt-1 font-display text-3xl font-bold text-foreground md:text-4xl">
-              My Orders
+            <h1 className="mt-1 font-display text-4xl font-bold text-foreground md:text-5xl">
+              My orders
             </h1>
           </header>
 
           {/* Tabs */}
-          <div className="flex gap-1 overflow-x-auto border-b border-border mb-6">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "flex shrink-0 items-center gap-2 px-4 py-3 text-sm font-medium transition-colors relative",
-                  tab === t.key ? "text-primary" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <t.icon className="h-4 w-4" />
-                {t.label}
-                {t.count > 0 && (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-                      tab === t.key
-                        ? "bg-primary/10 text-primary"
-                        : "bg-secondary text-muted-foreground",
-                    )}
-                  >
-                    {t.count}
-                  </span>
-                )}
-                {tab === t.key && (
-                  <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" />
-                )}
-              </button>
-            ))}
+          <div
+            role="tablist"
+            aria-label="Order sections"
+            className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-cloud p-1.5"
+          >
+            {TABS.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(t.key)}
+                  className={cn(
+                    "focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors",
+                    active
+                      ? "bg-navy text-white dark:bg-turquoise dark:text-navy"
+                      : "text-foreground hover:bg-card",
+                  )}
+                >
+                  <t.icon className="h-4 w-4" aria-hidden />
+                  {t.label}
+                  {t.count > 0 && (
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs font-semibold",
+                        active
+                          ? "bg-turquoise text-navy dark:bg-navy dark:text-turquoise"
+                          : "bg-card text-slate",
+                      )}
+                    >
+                      {t.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           {/* Orders Tab */}
           {tab === "orders" &&
             (orders.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border p-16 text-center">
-                <ShoppingBag className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-                <p className="font-semibold text-foreground">No orders yet</p>
+              <div className="rounded-[24px] border-2 border-dashed border-line p-[48px] text-center">
+                <div className="mx-auto mb-4 grid h-[72px] w-[72px] place-items-center rounded-[20px] border-2 border-navy bg-peach">
+                  <ShoppingBag className="h-[32px] w-[32px] text-peach-ink" aria-hidden />
+                </div>
+                <p className="font-display text-2xl font-semibold text-foreground">No orders yet</p>
+                <p className="mt-1 text-[15px] text-slate">Kits you buy will show up here.</p>
                 <Link
                   to="/store"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                  className="focus-ring mt-5 inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-orange px-6 font-display text-base font-semibold text-navy shadow-btn btn-press"
                 >
-                  Browse Store
+                  Browse kits
                 </Link>
               </div>
             ) : (
@@ -797,7 +825,10 @@ function OrdersPage() {
                     order={order}
                     invoice={invoices.find((inv) => inv.order_id === order.id)}
                     onInvoiceGenerated={(inv) =>
-                      setInvoices((prev) => [...prev.filter((i) => i.order_id !== inv.order_id), inv])
+                      setInvoices((prev) => [
+                        ...prev.filter((i) => i.order_id !== inv.order_id),
+                        inv,
+                      ])
                     }
                     onRefundRequested={handleRefundRequested}
                   />
@@ -808,12 +839,12 @@ function OrdersPage() {
           {/* Purchased Courses Tab */}
           {tab === "courses" &&
             (courses.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border p-16 text-center">
-                <GraduationCap className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <div className="rounded-[20px] border border-dashed border-line p-[64px] text-center">
+                <GraduationCap className="mx-auto mb-3 h-10 w-10 text-slate" />
                 <p className="font-semibold text-foreground">No courses purchased yet</p>
                 <Link
                   to="/explore"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange px-5 py-2.5 text-sm font-semibold text-navy hover:bg-orange/90 transition-colors"
                 >
                   Explore Courses
                 </Link>
@@ -823,7 +854,7 @@ function OrdersPage() {
                 {courses.map((cp) => (
                   <div
                     key={cp.id}
-                    className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm"
+                    className="rounded-[20px] border border-line bg-card overflow-hidden shadow-sm"
                   >
                     {cp.courses?.thumbnail_url && (
                       <img
@@ -836,7 +867,7 @@ function OrdersPage() {
                       <p className="font-bold text-foreground">
                         {cp.courses?.title ?? "Unknown Course"}
                       </p>
-                      <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="mt-2 flex items-center justify-between text-xs text-slate">
                         <span>
                           {new Date(cp.purchased_at).toLocaleString("en-IN", {
                             day: "numeric",
@@ -849,13 +880,13 @@ function OrdersPage() {
                         <span
                           className={cn(
                             "rounded-full px-2 py-0.5 font-semibold capitalize",
-                            STATUS_STYLES[cp.status] ?? "bg-gray-100 text-gray-700",
+                            STATUS_STYLES[cp.status] ?? "bg-cloud text-slate",
                           )}
                         >
                           {cp.status}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                      <div className="mt-1 flex items-center justify-between text-xs text-slate">
                         <span>Paid: {formatPrice(cp.amount_paid)}</span>
                         {cp.razorpay_payment_id && (
                           <span className="font-mono truncate max-w-[120px]">
@@ -867,7 +898,7 @@ function OrdersPage() {
                         <Link
                           to="/course/$id"
                           params={{ id: String(cp.course_id) }}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary/10 py-2 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors"
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-mint py-2 text-xs font-semibold text-teal hover:bg-mint transition-colors"
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Continue Learning
                         </Link>
@@ -881,35 +912,35 @@ function OrdersPage() {
           {/* Payment History Tab */}
           {tab === "payments" &&
             (payments.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border p-16 text-center">
-                <CreditCard className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <div className="rounded-[20px] border border-dashed border-line p-[64px] text-center">
+                <CreditCard className="mx-auto mb-3 h-10 w-10 text-slate" />
                 <p className="font-semibold text-foreground">No payment history</p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
+              <div className="rounded-[20px] border border-line bg-card overflow-hidden shadow-sm">
                 <table className="w-full">
-                  <thead className="bg-secondary/30 border-b border-border">
+                  <thead className="bg-cloud/30 border-b border-line">
                     <tr>
-                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate">
                         Payment ID
                       </th>
-                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate">
                         Amount
                       </th>
-                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate">
                         Coupon
                       </th>
-                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate">
                         Status
                       </th>
-                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate">
                         Date & Time
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {payments.map((p) => (
-                      <tr key={p.id} className="border-t border-border hover:bg-secondary/20">
+                      <tr key={p.id} className="border-t border-line hover:bg-cloud/20">
                         <td className="px-5 py-3 font-mono text-xs text-foreground">
                           {p.razorpay_payment_id ?? p.id.slice(0, 8)}
                         </td>
@@ -919,28 +950,30 @@ function OrdersPage() {
                         <td className="px-5 py-3 text-xs">
                           {p.coupon_code ? (
                             <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-primary font-medium">{p.coupon_code}</span>
+                              <span className="font-mono text-teal font-medium">
+                                {p.coupon_code}
+                              </span>
                               {p.discount_amount > 0 && (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">
+                                <span className="text-sprout-ink font-semibold text-[11px]">
                                   (−{formatPrice(p.discount_amount)})
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="text-muted-foreground">—</span>
+                            <span className="text-slate">—</span>
                           )}
                         </td>
                         <td className="px-5 py-3">
                           <span
                             className={cn(
                               "rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize",
-                              STATUS_STYLES[p.status] ?? "bg-gray-100 text-gray-700",
+                              STATUS_STYLES[p.status] ?? "bg-cloud text-slate",
                             )}
                           >
                             {p.status}
                           </span>
                         </td>
-                        <td className="px-5 py-3 text-xs text-muted-foreground">
+                        <td className="px-5 py-3 text-xs text-slate">
                           {new Date(p.created_at).toLocaleString("en-IN", {
                             day: "numeric",
                             month: "short",
@@ -959,15 +992,13 @@ function OrdersPage() {
           {/* Refund Status Tab */}
           {tab === "refunds" &&
             (refunds.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border p-16 text-center">
-                <RefreshCw className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+              <div className="rounded-[20px] border border-dashed border-line p-[64px] text-center">
+                <RefreshCw className="mx-auto mb-3 h-10 w-10 text-slate" />
                 <p className="font-semibold text-foreground">No refund requests</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Contact support to request a refund.
-                </p>
+                <p className="mt-1 text-sm text-slate">Contact support to request a refund.</p>
                 <a
                   href="mailto:team.makersflow@gmail.com?subject=Refund%20Request"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary transition-colors"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-line bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-cloud transition-colors"
                 >
                   Request Refund
                 </a>
@@ -977,21 +1008,17 @@ function OrdersPage() {
                 {refunds.map((r) => (
                   <div
                     key={r.id}
-                    className="rounded-2xl border border-border bg-card p-5 flex items-center justify-between gap-4"
+                    className="rounded-[20px] border border-line bg-card p-5 flex items-center justify-between gap-4"
                   >
                     <div>
                       <p className="font-semibold text-foreground">
                         {formatPrice(r.amount)} refund
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {r.reason ?? "Admin initiated"}
-                      </p>
+                      <p className="text-xs text-slate mt-0.5">{r.reason ?? "Admin initiated"}</p>
                       {r.razorpay_refund_id && (
-                        <p className="font-mono text-xs text-muted-foreground mt-1">
-                          {r.razorpay_refund_id}
-                        </p>
+                        <p className="font-mono text-xs text-slate mt-1">{r.razorpay_refund_id}</p>
                       )}
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-slate mt-1">
                         {new Date(r.created_at).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "long",
@@ -1002,7 +1029,7 @@ function OrdersPage() {
                     <span
                       className={cn(
                         "rounded-full px-3 py-1 text-xs font-semibold capitalize shrink-0",
-                        STATUS_STYLES[r.status] ?? "bg-gray-100 text-gray-700",
+                        STATUS_STYLES[r.status] ?? "bg-cloud text-slate",
                       )}
                     >
                       {r.status}

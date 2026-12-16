@@ -2,6 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Header } from "@/components/landing/Header";
+import { Footer } from "@/components/landing/Footer";
+import { Button } from "@/components/ui/button";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { CourseTabs, type TabKey } from "@/components/course/CourseTabs";
 import { PriceCard } from "@/components/course/PriceCard";
@@ -12,7 +15,6 @@ import {
   OverviewTab,
   CurriculumTab,
   ReviewsTab,
-  InstructorTab,
 } from "@/components/course/CourseDetailComponents";
 import { useAuth } from "@/integrations/supabase/auth";
 import {
@@ -47,7 +49,12 @@ export const Route = createFileRoute("/course/$id")({
 
 function CourseDetailPage() {
   const { id } = Route.useParams();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  // The server renders without a user. Wait until the page runs in the browser
+  // before choosing sidebar or Header, or React keeps the server layout.
+  const mounted = useMounted();
+  const signedIn = mounted && !loading && !!user;
+  const signedOut = mounted && !loading && !user;
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<TabKey>("overview");
@@ -189,9 +196,9 @@ function CourseDetailPage() {
   if (courseQ.isLoading) {
     return (
       <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
+        {signedIn && <AppSidebar />}
         <div className="grid flex-1 place-items-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-teal" />
         </div>
       </div>
     );
@@ -200,18 +207,13 @@ function CourseDetailPage() {
   if (courseQ.isError || !course) {
     return (
       <div className="flex min-h-screen w-full bg-background">
-        {user && <AppSidebar />}
+        {signedIn && <AppSidebar />}
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
           <h2 className="text-2xl font-bold mb-2 text-foreground">Course Not Found</h2>
           <p className="text-muted-foreground mb-6 max-w-md">
             The course you are looking for does not exist, was unpublished, or could not be loaded.
           </p>
-          <button
-            onClick={() => navigate({ to: "/explore" })}
-            className="rounded-lg bg-primary px-5 py-2.5 font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            Back to Explore
-          </button>
+          <Button onClick={() => navigate({ to: "/explore" })}>Back to Courses</Button>
         </div>
       </div>
     );
@@ -219,14 +221,16 @@ function CourseDetailPage() {
 
   return (
     <div className="flex min-h-screen w-full bg-background">
-      {user && <AppSidebar />}
+      {signedIn && <AppSidebar />}
       <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+        {signedOut && <Header />}
         <StickyEnrollBar
           course={course}
           enrolled={enrolled}
           enrolling={enrolling}
           onEnroll={handleEnroll}
           show={showSticky}
+          offset={signedOut}
         />
         <CourseHero
           course={course}
@@ -234,10 +238,10 @@ function CourseDetailPage() {
           onSelectReviewsTab={() => setTab("reviews")}
         />
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+        <main className="mx-auto w-full max-w-[1296px] px-6 pt-8 pb-28">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
             <div className="min-w-0">
-              <div className="mb-6 -mt-4"><CourseKitCard courseId={id} /></div>
+              <div className="mb-8"><CourseKitCard courseId={id} /></div>
               <CourseTabs active={tab} onChange={setTab} />
               <div className="mt-6">
                 <AnimatePresence mode="wait">
@@ -266,12 +270,11 @@ function CourseDetailPage() {
                         onRefetch={() => reviewsQ.refetch()}
                       />
                     )}
-                    {tab === "instructor" && <InstructorTab course={course} />}
                   </motion.div>
                 </AnimatePresence>
               </div>
             </div>
-            <aside className="lg:sticky lg:top-4 lg:self-start">
+            <aside className="lg:sticky lg:top-24 lg:self-start">
               <PriceCard
                 course={course}
                 enrolled={enrolled}
@@ -286,7 +289,14 @@ function CourseDetailPage() {
             </aside>
           </div>
         </main>
+        {signedOut && <Footer />}
       </div>
     </div>
   );
+}
+
+function useMounted() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
 }

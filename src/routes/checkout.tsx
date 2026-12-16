@@ -6,7 +6,12 @@ import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { EmptyCart } from "@/components/checkout/CheckoutComponents";
 import { AddressBook } from "@/components/checkout/AddressBook";
 import { CheckoutSteps, type CheckoutStepKey } from "@/components/checkout/CheckoutSteps";
-import { OrderSummaryCard, type PromoState } from "@/components/checkout/OrderSummaryCard";
+import {
+  CartItemsList,
+  CartTotalsCard,
+  OrderMiniSummary,
+  type PromoState,
+} from "@/components/checkout/OrderSummaryCard";
 import { PaymentSection } from "@/components/checkout/PaymentSection";
 import { SlideToPay } from "@/components/checkout/SlideToPay";
 import { useAuth } from "@/integrations/supabase/auth";
@@ -26,6 +31,7 @@ import { useCart, type CartItem } from "@/lib/cart";
 import { computeTotals, hasPhysicalItems, totalWeightKg } from "@/lib/checkout-totals";
 import { fetchCourseDetail } from "@/lib/explore-data";
 import { formatPrice } from "@/lib/store-data";
+import { cn } from "@/lib/utils";
 import { runRazorpayCheckout } from "@/lib/razorpay-checkout";
 import {
   DEFAULT_SHIPPING_SETTINGS,
@@ -516,7 +522,7 @@ function CheckoutPage() {
   if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        <div className="h-[32px] w-[32px] animate-spin rounded-full border-4 border-turquoise border-t-transparent" />
       </div>
     );
   }
@@ -524,139 +530,157 @@ function CheckoutPage() {
   const addressReady = Boolean(selectedAddress && !validateAddress(selectedAddress));
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
+    <div className="flex min-h-screen w-full flex-col bg-background md:flex-row">
       <AppSidebar />
-      <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-6 md:px-8 md:py-10">
-          <Link
-            to="/store"
-            className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" /> Continue shopping
-          </Link>
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto max-w-[1296px] px-4 py-6 sm:px-6 lg:py-10">
+          <CheckoutSteps current={step} onSelect={goToStep} />
 
-          <h1 className="font-display text-3xl font-bold text-foreground md:text-4xl">Checkout</h1>
-
-          <div className="mt-5 border-b border-border pb-4">
-            <CheckoutSteps current={step} onSelect={goToStep} />
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-3">
+            <h1 className="font-display text-4xl font-bold text-foreground md:text-5xl">
+              {step === "cart" ? "Your cart" : "Checkout"}
+              {step === "cart" && items.length > 0 && (
+                <span className="ml-3 align-middle font-sans text-lg font-medium text-slate">
+                  ({items.reduce((n, i) => n + i.qty, 0)}{" "}
+                  {items.reduce((n, i) => n + i.qty, 0) === 1 ? "item" : "items"})
+                </span>
+              )}
+            </h1>
+            <Link
+              to="/store"
+              className="focus-ring inline-flex items-center gap-1.5 text-sm font-semibold text-teal hover:underline"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden /> Continue shopping
+            </Link>
           </div>
 
           {items.length === 0 ? (
-            <div className="mt-8 rounded-2xl border border-border bg-card">
+            <div className="mt-[32px] rounded-[24px] border-2 border-line bg-card">
               <EmptyCart />
             </div>
           ) : (
-            <div className="mt-6 space-y-6">
+            <div className="mt-[32px]">
               {/* ── Step 1: review the cart ───────────────────────────────── */}
               {step === "cart" && (
-                <>
-                  <OrderSummaryCard
-                    items={items}
-                    totals={totals}
-                    quote={quote}
-                    quoteLoading={rateLoading}
-                    needsDelivery={needsDelivery}
-                    deliveryPending={deliveryPending}
-                    promo={promo}
-                    onApplyPromo={applyPromo}
-                    onRemovePromo={() => setPromo({ status: "idle" })}
-                    applyingPromo={applyingPromo}
-                    onQty={setQty}
-                    onRemove={removeItem}
-                  />
+                <div className="grid items-start gap-[32px] lg:grid-cols-[minmax(0,1fr)_380px]">
+                  <CartItemsList items={items} onQty={setQty} onRemove={removeItem} />
 
-                  <StepFooter
-                    total={totals.total}
-                    totalLabel={deliveryPending ? "Total before delivery" : "Total"}
-                  >
-                    <PrimaryButton onClick={continueFromCart} loading={advancing}>
-                      Continue to address
-                    </PrimaryButton>
-                  </StepFooter>
-                </>
-              )}
-
-              {/* ── Step 2: choose where it ships ─────────────────────────── */}
-              {step === "address" && (
-                <>
-                  <AddressBook
-                    addresses={addresses}
-                    selectedId={selectedAddressId}
-                    onSelect={setSelectedAddressId}
-                    onSave={saveAddress}
-                    onDelete={removeAddress}
-                    loading={addressesLoading}
-                    quote={quote}
-                    quoteLoading={rateLoading}
-                    needsDelivery={needsDelivery}
-                  />
-
-                  {!addressReady && (
-                    <p className="text-sm text-muted-foreground">
-                      {addresses.length === 0
-                        ? "Add an address above to continue."
-                        : "Select an address to continue."}
-                    </p>
-                  )}
-
-                  <StepFooter
-                    total={totals.total}
-                    totalLabel={deliveryPending ? "Total before delivery" : "Total"}
-                  >
-                    <SecondaryButton onClick={() => goToStep("cart")}>Back</SecondaryButton>
-                    <PrimaryButton onClick={continueFromAddress} disabled={!addressReady}>
-                      Continue to payment
-                    </PrimaryButton>
-                  </StepFooter>
-                </>
-              )}
-
-              {/* ── Step 3: pay ───────────────────────────────────────────── */}
-              {step === "payment" && (
-                <>
-                  {selectedAddress && (
-                    <section className="rounded-2xl border border-border bg-card p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                            {needsDelivery ? "Delivering to" : "Billing to"}
-                          </p>
-                          <p className="mt-1 font-semibold text-foreground">
-                            {selectedAddress.full_name}
-                          </p>
-                          <p className="text-sm text-muted-foreground">
-                            {selectedAddress.city}, {selectedAddress.state} —{" "}
-                            {selectedAddress.pincode}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => goToStep("address")}
-                          className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-primary transition hover:bg-primary/10"
-                        >
-                          Change
-                        </button>
-                      </div>
-                    </section>
-                  )}
-
-                  <PaymentSection totals={totals} needsDelivery={needsDelivery} />
-
-                  <div className="space-y-5 pt-4">
-                    <SlideToPay
-                      amount={totals.total}
-                      onComplete={handlePay}
-                      loading={paying}
-                      disabled={!addressReady || items.length === 0}
-                      disabledReason="Complete the steps above"
-                    />
-                    <div className="flex justify-center">
-                      <SecondaryButton onClick={() => goToStep("address")} disabled={paying}>
-                        Back
-                      </SecondaryButton>
-                    </div>
+                  <div className="lg:sticky lg:top-6">
+                    <CartTotalsCard
+                      totals={totals}
+                      quote={quote}
+                      quoteLoading={rateLoading}
+                      needsDelivery={needsDelivery}
+                      deliveryPending={deliveryPending}
+                      promo={promo}
+                      onApplyPromo={applyPromo}
+                      onRemovePromo={() => setPromo({ status: "idle" })}
+                      applyingPromo={applyingPromo}
+                    >
+                      <PrimaryButton onClick={continueFromCart} loading={advancing} fullWidth>
+                        {needsDelivery ? "Continue to address" : "Continue"}
+                      </PrimaryButton>
+                    </CartTotalsCard>
                   </div>
-                </>
+                </div>
+              )}
+
+              {step !== "cart" && (
+                <div className="grid items-start gap-[32px] lg:grid-cols-[minmax(0,1fr)_380px]">
+                  <div className="min-w-0 space-y-6">
+                    {/* ── Step 2: choose where it ships ─────────────────────────── */}
+                    {step === "address" && (
+                      <>
+                        <AddressBook
+                          addresses={addresses}
+                          selectedId={selectedAddressId}
+                          onSelect={setSelectedAddressId}
+                          onSave={saveAddress}
+                          onDelete={removeAddress}
+                          loading={addressesLoading}
+                          quote={quote}
+                          quoteLoading={rateLoading}
+                          needsDelivery={needsDelivery}
+                        />
+
+                        {!addressReady && (
+                          <p className="text-sm font-semibold text-slate">
+                            {addresses.length === 0
+                              ? "Add an address above to continue."
+                              : "Select an address to continue."}
+                          </p>
+                        )}
+
+                        <StepFooter
+                          total={totals.total}
+                          totalLabel={deliveryPending ? "Total before delivery" : "Total"}
+                        >
+                          <SecondaryButton onClick={() => goToStep("cart")}>Back</SecondaryButton>
+                          <PrimaryButton onClick={continueFromAddress} disabled={!addressReady}>
+                            Continue to payment
+                          </PrimaryButton>
+                        </StepFooter>
+                      </>
+                    )}
+
+                    {/* ── Step 3: pay ───────────────────────────────────────────── */}
+                    {step === "payment" && (
+                      <>
+                        {selectedAddress && (
+                          <section className="rounded-[20px] border-2 border-line bg-card p-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-teal">
+                                  {needsDelivery ? "Delivering to" : "Billing to"}
+                                </p>
+                                <p className="mt-1 font-display text-lg font-semibold text-foreground">
+                                  {selectedAddress.full_name}
+                                </p>
+                                <p className="text-[15px] text-slate">
+                                  {selectedAddress.city}, {selectedAddress.state} —{" "}
+                                  {selectedAddress.pincode}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => goToStep("address")}
+                                className="focus-ring min-h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-teal hover:underline"
+                              >
+                                Change
+                              </button>
+                            </div>
+                          </section>
+                        )}
+
+                        <PaymentSection totals={totals} needsDelivery={needsDelivery} />
+
+                        <div className="space-y-5 pt-4">
+                          <SlideToPay
+                            amount={totals.total}
+                            onComplete={handlePay}
+                            loading={paying}
+                            disabled={!addressReady || items.length === 0}
+                            disabledReason="Complete the steps above"
+                          />
+                          <div className="flex justify-center">
+                            <SecondaryButton onClick={() => goToStep("address")} disabled={paying}>
+                              Back
+                            </SecondaryButton>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  <div className="lg:sticky lg:top-6">
+                    <OrderMiniSummary
+                      items={items}
+                      totals={totals}
+                      needsDelivery={needsDelivery}
+                      deliveryPending={deliveryPending}
+                      onEdit={() => goToStep("cart")}
+                    />
+                  </div>
+                </div>
               )}
             </div>
           )}
@@ -678,14 +702,12 @@ function StepFooter({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 border-t-2 border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {totalLabel}
-        </p>
-        <p className="font-display text-2xl font-bold text-foreground">{formatPrice(total)}</p>
+        <p className="text-sm font-semibold text-slate">{totalLabel}</p>
+        <p className="font-display text-3xl font-bold text-foreground">{formatPrice(total)}</p>
       </div>
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="flex items-center gap-3">{children}</div>
     </div>
   );
 }
@@ -695,22 +717,27 @@ function PrimaryButton({
   children,
   loading,
   disabled,
+  fullWidth,
 }: {
   onClick: () => void;
   children: React.ReactNode;
   loading?: boolean;
   disabled?: boolean;
+  fullWidth?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={loading || disabled}
-      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50 sm:flex-none"
+      className={cn(
+        "focus-ring inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-navy bg-orange px-7 font-display text-lg font-semibold text-navy shadow-btn btn-press disabled:cursor-not-allowed disabled:border-line disabled:bg-cloud disabled:text-slate disabled:shadow-none",
+        fullWidth ? "w-full" : "flex-1 sm:flex-none",
+      )}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+      {loading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null}
       {children}
-      {!loading && <ArrowRight className="h-4 w-4" />}
+      {!loading && <ArrowRight className="h-5 w-5" aria-hidden />}
     </button>
   );
 }
@@ -729,9 +756,9 @@ function SecondaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-secondary disabled:opacity-50"
+      className="focus-ring inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-navy bg-card px-6 font-display text-lg font-semibold text-foreground hover:bg-cloud disabled:opacity-50 dark:border-line"
     >
-      <ArrowLeft className="h-4 w-4" />
+      <ArrowLeft className="h-5 w-5" aria-hidden />
       {children}
     </button>
   );

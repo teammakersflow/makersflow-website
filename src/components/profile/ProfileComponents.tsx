@@ -60,9 +60,9 @@ export function Field({
 
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+      <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
         {Icon && <Icon className="h-3 w-3" aria-hidden />}
-        {label} {required && <span className="text-accent font-black">*</span>}
+        {label} {required && <span className="text-peach-ink font-black">*</span>}
       </span>
       <div className="relative">
         <input
@@ -72,9 +72,8 @@ export function Field({
           placeholder={placeholder}
           readOnly={readOnly}
           className={cn(
-            "h-11 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-foreground outline-none transition-all",
-            "focus:border-primary/50 focus:shadow-[var(--shadow-glow-primary)] focus:ring-2 focus:ring-primary/20",
-            readOnly && "cursor-not-allowed bg-secondary/40 text-muted-foreground",
+            "min-h-12 w-full rounded-xl border-2 border-line bg-card px-4 text-base text-foreground placeholder:text-slate input-ring",
+            readOnly && "cursor-not-allowed bg-cloud text-slate",
             isPassword && "pr-10",
           )}
         />
@@ -82,30 +81,30 @@ export function Field({
           <button
             type="button"
             onClick={() => setShowPwd((v) => !v)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate hover:text-foreground transition-colors"
             aria-label={showPwd ? "Hide password" : "Show password"}
           >
             {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         )}
       </div>
-      {hint && <span className="mt-1 block text-[11px] text-muted-foreground">{hint}</span>}
+      {hint && <span className="mt-1 block text-[13px] text-slate">{hint}</span>}
     </label>
   );
 }
 
 // ─── Password requirements ────────────────────────────────────────────────────
 const PWD_RULES: { label: string; test: (p: string) => boolean }[] = [
-  { label: "At least 8 characters",              test: (p) => p.length >= 8 },
-  { label: "One lowercase letter",               test: (p) => /[a-z]/.test(p) },
-  { label: "One uppercase letter",               test: (p) => /[A-Z]/.test(p) },
-  { label: "One number",                         test: (p) => /[0-9]/.test(p) },
-  { label: "One special character (!@#$%^&*…)",  test: (p) => /[^A-Za-z0-9]/.test(p) },
+  { label: "At least 8 characters", test: (p) => p.length >= 8 },
+  { label: "One lowercase letter", test: (p) => /[a-z]/.test(p) },
+  { label: "One uppercase letter", test: (p) => /[A-Z]/.test(p) },
+  { label: "One number", test: (p) => /[0-9]/.test(p) },
+  { label: "One special character (!@#$%^&*…)", test: (p) => /[^A-Za-z0-9]/.test(p) },
 ];
 
 function PasswordRequirements({ pwd }: { pwd: string }) {
   return (
-    <ul className="mt-3 space-y-1.5 rounded-xl border border-border bg-secondary/30 px-4 py-3">
+    <ul className="mt-3 space-y-1.5 rounded-xl border border-line bg-cloud/30 px-4 py-3">
       {PWD_RULES.map(({ label, test }) => {
         const met = test(pwd);
         return (
@@ -113,11 +112,7 @@ function PasswordRequirements({ pwd }: { pwd: string }) {
             key={label}
             className={cn(
               "flex items-center gap-2 text-[12px] font-medium transition-colors",
-              met
-                ? "text-emerald-500"
-                : pwd
-                  ? "text-red-400"
-                  : "text-muted-foreground",
+              met ? "text-sprout-ink" : pwd ? "text-peach-ink" : "text-slate",
             )}
           >
             {met ? (
@@ -138,7 +133,7 @@ function SectionCard({
   title,
   icon: Icon,
   children,
-  accent = "text-primary",
+  accent = "text-teal",
 }: {
   title: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -150,21 +145,27 @@ function SectionCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      className="overflow-hidden rounded-2xl border border-border bg-card"
+      className="overflow-hidden rounded-[20px] border-2 border-line bg-card"
     >
       {title && (
-        <div className="flex items-center gap-2.5 border-b border-border px-6 py-4">
+        <div className="flex items-center gap-3 border-b-2 border-line px-6 py-4">
           {Icon && (
             <div
               className={cn(
-                "grid h-8 w-8 place-items-center rounded-xl bg-primary/10",
-                accent === "text-primary" ? "bg-primary/10" : "bg-destructive/10",
+                "grid h-10 w-10 place-items-center rounded-xl bg-mint",
+                accent === "text-teal" ? "bg-mint" : "bg-peach",
               )}
             >
-              <Icon className={cn("h-4 w-4", accent)} aria-hidden />
+              <Icon
+                className={cn(
+                  "h-5 w-5",
+                  accent === "text-teal" ? "text-mint-ink" : "text-peach-ink",
+                )}
+                aria-hidden
+              />
             </div>
           )}
-          <h2 className="font-display text-base font-bold text-foreground">{title}</h2>
+          <h2 className="font-display text-xl font-semibold text-foreground">{title}</h2>
         </div>
       )}
       <div className="p-6">{children}</div>
@@ -183,12 +184,11 @@ function SaveButton({
   label?: string;
 }) {
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={onClick}
       disabled={saving}
-      whileHover={!saving ? { scale: 1.02 } : {}}
-      whileTap={!saving ? { scale: 0.97 } : {}}
-      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-light px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[var(--shadow-glow-primary)] disabled:cursor-wait disabled:opacity-70 transition-all"
+      className="focus-ring inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 border-navy bg-orange px-6 font-display text-base font-semibold text-navy shadow-btn btn-press disabled:cursor-wait disabled:opacity-70"
     >
       {saving ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -196,7 +196,7 @@ function SaveButton({
         <CheckCircle2 className="h-4 w-4" aria-hidden />
       )}
       {saving ? "Saving…" : label}
-    </motion.button>
+    </button>
   );
 }
 
@@ -216,20 +216,20 @@ function ProfileCompletion({ profile }: { profile: Profile }) {
     <motion.div
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20"
+      className="overflow-hidden rounded-[20px] border-2 border-line bg-butter p-4"
     >
       <div className="flex items-center justify-between mb-2">
-        <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+        <p className="text-sm font-semibold text-butter-ink dark:text-butter-ink flex items-center gap-1.5">
           <span aria-hidden>✨</span> Complete your profile
         </p>
-        <span className="font-display text-base font-black text-amber-600">{pct}%</span>
+        <span className="font-display text-base font-black text-butter-ink">{pct}%</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-amber-200 dark:bg-amber-800 mb-3">
+      <div className="h-2 overflow-hidden rounded-full bg-card/70 mb-3">
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${pct}%` }}
           transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-500"
+          className="h-full rounded-full bg-sunshine"
         />
       </div>
       <div className="flex flex-wrap gap-2">
@@ -238,7 +238,7 @@ function ProfileCompletion({ profile }: { profile: Profile }) {
           .map((f) => (
             <span
               key={f.label}
-              className="text-[11px] font-medium text-amber-700 dark:text-amber-400"
+              className="text-[11px] font-medium text-butter-ink dark:text-butter-ink"
             >
               + Add {f.label}
             </span>
@@ -351,7 +351,7 @@ export function AccountTab({
           />
         </div>
         <div className="mt-6 flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">Changes save to your makers.flow account.</p>
+          <p className="text-xs text-slate">Changes save to your makers.flow account.</p>
           <SaveButton saving={saving} onClick={handleSave} />
         </div>
       </SectionCard>
@@ -415,18 +415,16 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
-        checked
-          ? "bg-gradient-to-r from-primary to-primary-light shadow-[var(--shadow-glow-primary)]"
-          : "bg-secondary",
+        "focus-ring relative h-7 w-12 shrink-0 rounded-full border-2 transition-colors duration-200",
+        checked ? "border-navy bg-turquoise" : "border-line bg-cloud",
       )}
     >
       <motion.span
         layout
         transition={{ type: "spring", stiffness: 500, damping: 32 }}
         className={cn(
-          "absolute top-0.5 h-5 w-5 rounded-full bg-card shadow-md",
-          checked ? "left-[1.4rem]" : "left-0.5",
+          "absolute top-0.5 h-5 w-5 rounded-full border-2 border-navy bg-card",
+          checked ? "left-[1.3rem]" : "left-0.5",
         )}
       />
     </button>
@@ -459,7 +457,7 @@ export function NotificationsTab() {
               >
                 <div>
                   <div className="text-sm font-semibold text-foreground">{t.title}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{t.desc}</div>
+                  <div className="text-xs text-slate mt-0.5">{t.desc}</div>
                 </div>
                 <Toggle checked={state[t.key]} onChange={(v) => toggle(t.key, v)} />
               </motion.div>
@@ -467,7 +465,7 @@ export function NotificationsTab() {
           </div>
         </SectionCard>
       ))}
-      <p className="text-xs text-muted-foreground px-1">
+      <p className="text-xs text-slate px-1">
         Preferences save locally and will sync to your account in an upcoming release.
       </p>
     </div>
@@ -511,15 +509,15 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
       {/* Change password */}
       <SectionCard title="Change password" icon={KeyRound}>
         {isGoogle ? (
-          <div className="flex items-center gap-3 rounded-xl bg-secondary/50 p-4">
-            <Chrome className="h-5 w-5 text-muted-foreground shrink-0" aria-hidden />
-            <p className="text-sm text-muted-foreground">
+          <div className="flex items-center gap-3 rounded-xl bg-cloud/50 p-4">
+            <Chrome className="h-5 w-5 text-slate shrink-0" aria-hidden />
+            <p className="text-sm text-slate">
               You signed in with Google. Manage your password from your{" "}
               <a
                 href="https://myaccount.google.com"
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-primary hover:underline"
+                className="font-semibold text-teal hover:underline"
               >
                 Google account →
               </a>
@@ -532,7 +530,10 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
               icon={Lock}
               type="password"
               value={pwd}
-              onChange={(v) => { setPwd(v); setSubmitErr(null); }}
+              onChange={(v) => {
+                setPwd(v);
+                setSubmitErr(null);
+              }}
               placeholder="e.g. MyP@ss12"
             />
             <PasswordRequirements pwd={pwd} />
@@ -541,11 +542,14 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
               icon={Lock}
               type="password"
               value={confirm}
-              onChange={(v) => { setConfirm(v); setSubmitErr(null); }}
+              onChange={(v) => {
+                setConfirm(v);
+                setSubmitErr(null);
+              }}
               hint={confirm && pwd !== confirm ? "⚠ Passwords don't match yet" : undefined}
             />
             {submitErr && (
-              <p className="flex items-center gap-1.5 rounded-lg bg-destructive/10 px-3 py-2 text-[12px] font-medium text-destructive">
+              <p className="flex items-center gap-1.5 rounded-lg bg-peach px-3 py-2 text-[12px] font-medium text-destructive">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {submitErr}
               </p>
@@ -559,9 +563,9 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
 
       {/* Connected accounts */}
       <SectionCard title="Connected accounts" icon={Chrome}>
-        <div className="flex items-center justify-between rounded-xl border border-border bg-background p-4">
+        <div className="flex items-center justify-between rounded-xl border border-line bg-background p-4">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-card border border-border shadow-sm">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-card border border-line shadow-sm">
               <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
                 <path
                   fill="#EA4335"
@@ -571,12 +575,10 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
             </div>
             <div>
               <div className="text-sm font-bold text-foreground">Google</div>
-              <div className="text-xs text-muted-foreground">
-                Connected — signed in via Google OAuth
-              </div>
+              <div className="text-xs text-slate">Connected — signed in via Google OAuth</div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-sprout px-2.5 py-1 text-xs font-bold text-sprout-ink">
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Connected
           </span>
         </div>
@@ -584,9 +586,7 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
 
       {/* Sessions */}
       <SectionCard title="Sessions" icon={Lock}>
-        <p className="text-sm text-muted-foreground mb-4">
-          Sign out of all devices, including this one.
-        </p>
+        <p className="text-sm text-slate mb-4">Sign out of all devices, including this one.</p>
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
@@ -597,7 +597,7 @@ export function SecurityTab({ isGoogle }: { isGoogle: boolean }) {
             toast.success("Signed out of all sessions");
             window.location.replace("/login");
           }}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-secondary hover:border-primary/30 transition-all"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-cloud hover:border-slate transition-all"
         >
           <LogOut className="h-4 w-4" aria-hidden /> Sign out of all sessions
         </motion.button>
@@ -631,7 +631,7 @@ export function PrivacyTab({ userId }: { userId?: string }) {
     <div className="space-y-5">
       {/* Privacy info */}
       <SectionCard title="Privacy & data" icon={Shield}>
-        <p className="text-sm text-muted-foreground mb-5">
+        <p className="text-sm text-slate mb-5">
           Learn how we collect and use your data. We apply extra safeguards for learners under 18.
         </p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -654,21 +654,21 @@ export function PrivacyTab({ userId }: { userId?: string }) {
               <Link
                 key={l.to}
                 to={l.to}
-                className="group flex items-center justify-between rounded-xl border border-border bg-background p-4 hover:border-primary/40 hover:bg-primary/3 transition-all"
+                className="group flex items-center justify-between rounded-xl border border-line bg-background p-4 hover:border-slate hover:bg-cloud transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary/8 text-primary">
+                  <div className="grid h-9 w-9 place-items-center rounded-xl bg-mint text-teal">
                     <Icon className="h-4 w-4" aria-hidden />
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                    <div className="text-sm font-bold text-foreground group-hover:text-teal transition-colors">
                       {l.label}
                     </div>
-                    <div className="text-xs text-muted-foreground">{l.desc}</div>
+                    <div className="text-xs text-slate">{l.desc}</div>
                   </div>
                 </div>
                 <ExternalLink
-                  className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0"
+                  className="h-4 w-4 text-slate group-hover:text-teal transition-colors shrink-0"
                   aria-hidden
                 />
               </Link>
@@ -681,11 +681,14 @@ export function PrivacyTab({ userId }: { userId?: string }) {
       <SectionCard title="Your data" icon={UserIcon}>
         <div className="space-y-3">
           {/* Export */}
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-line bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-sm font-bold text-foreground">Download Personal Data Summary</div>
-              <div className="text-xs text-muted-foreground mt-0.5">
-                Download a complete archive of your account profile, learning history, quiz scores, and order receipts.
+              <div className="text-sm font-bold text-foreground">
+                Download Personal Data Summary
+              </div>
+              <div className="text-xs text-slate mt-0.5">
+                Download a complete archive of your account profile, learning history, quiz scores,
+                and order receipts.
               </div>
             </div>
             <motion.button
@@ -693,7 +696,7 @@ export function PrivacyTab({ userId }: { userId?: string }) {
               whileTap={{ scale: 0.97 }}
               onClick={handleExport}
               disabled={exporting}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-primary bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all whitespace-nowrap disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-navy bg-mint px-4 py-2 text-xs font-semibold text-teal hover:bg-orange hover:text-navy transition-all whitespace-nowrap disabled:opacity-50"
             >
               {exporting ? (
                 <>
@@ -708,19 +711,19 @@ export function PrivacyTab({ userId }: { userId?: string }) {
           </div>
 
           {/* Danger zone */}
-          <div className="overflow-hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20">
-            <div className="flex items-center gap-2 border-b border-red-200 dark:border-red-900 px-4 py-2.5 bg-red-100/70 dark:bg-red-950/30">
-              <Trash2 className="h-3.5 w-3.5 text-red-600" aria-hidden />
-              <span className="text-xs font-black uppercase tracking-widest text-red-600">
+          <div className="overflow-hidden rounded-xl border border-line bg-card">
+            <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 bg-peach">
+              <Trash2 className="h-3.5 w-3.5 text-peach-ink" aria-hidden />
+              <span className="text-xs font-black uppercase tracking-widest text-peach-ink">
                 Danger zone
               </span>
             </div>
             <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="text-sm font-bold text-red-700 dark:text-red-400">
+                <div className="text-sm font-bold text-peach-ink dark:text-peach-ink">
                   Delete my account
                 </div>
-                <div className="text-xs text-muted-foreground mt-0.5">
+                <div className="text-xs text-slate mt-0.5">
                   Permanently remove your account and all learning data. This cannot be undone.
                 </div>
               </div>
@@ -728,7 +731,7 @@ export function PrivacyTab({ userId }: { userId?: string }) {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => setShowDeleteModal(true)}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-red-300 dark:border-red-800 bg-white dark:bg-card px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-peach-ink bg-card dark:bg-card px-4 py-2 text-xs font-bold text-peach-ink hover:bg-peach transition-all whitespace-nowrap"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete account
               </motion.button>

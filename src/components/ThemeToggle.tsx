@@ -6,9 +6,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem("makersflow_theme");
       if (stored === "light" || stored === "dark") return stored;
-      if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
     }
-    return "dark";
+    // Light mode is the MakersFlow default; dark is an opt-in toggle.
+    return "light";
   });
 
   useEffect(() => {

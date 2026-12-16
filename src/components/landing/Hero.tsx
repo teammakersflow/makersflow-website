@@ -1,109 +1,55 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import TextType from "@/components/TextType";
-import SpecularButton from "@/components/SpecularButton";
-import LightRays from "@/components/LightRays";
 
 const strip = ["Robotics", "AI", "IoT", "Electronics", "Coding", "3D Design"];
 
-export function Hero() {
-  const navigate = useNavigate();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+function Robot() {
+  const reduce = useReducedMotion();
   return (
-    <section className="relative overflow-hidden">
-      {mounted && (
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-50">
-          <LightRays
-            raysOrigin="top-center"
-            raysColor="#4F46E5"
-            raysSpeed={0.8}
-            lightSpread={0.8}
-            rayLength={1.2}
-          />
-        </div>
-      )}
+    <motion.svg viewBox="0 0 240 260" className="mx-auto w-full max-w-[340px]" role="img" aria-label="A friendly robot waving"
+      animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>
+      <g stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        <line x1="120" y1="18" x2="120" y2="44" /><circle cx="120" cy="14" r="8" fill="#FFC93C" />
+        <rect x="54" y="44" width="132" height="96" rx="24" fill="#51E4DE" />
+        <rect x="74" y="66" width="92" height="50" rx="14" fill="#fff" />
+        <circle cx="100" cy="91" r="9" fill="#0F172A" /><circle cx="140" cy="91" r="9" fill="#0F172A" />
+        <path d="M108 124 q12 8 24 0" fill="none" />
+        <rect x="74" y="150" width="92" height="76" rx="18" fill="#FF6B2C" />
+        <circle cx="120" cy="188" r="12" fill="#FFF4D6" />
+        <path d="M74 170 l-30 -26" /><circle cx="40" cy="140" r="9" fill="#FFC93C" />
+        <path d="M166 170 l26 22" /><circle cx="196" cy="196" r="9" fill="#FFC93C" />
+        <rect x="88" y="226" width="22" height="22" rx="6" fill="#0F172A" /><rect x="130" y="226" width="22" height="22" rx="6" fill="#0F172A" />
+      </g>
+    </motion.svg>
+  );
+}
 
-      <div
-        className="pointer-events-none absolute -top-40 left-1/2 size-[38rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:items-center lg:gap-16 lg:px-8 lg:pb-24">
+export function Hero() {
+  return (
+    <section>
+      <div className="mx-auto grid max-w-[1296px] items-center gap-12 px-6 py-14 md:py-20 lg:grid-cols-2">
         <div className="min-w-0">
-          <p className="inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Hands-on maker ecosystem
-          </p>
-          <h1 className="mt-5 text-balance font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
-            Don't Just Learn Technology.{" "}
-            <TextType
-              text={["Build It.", "Master AI.", "Innovate.", "Create."]}
-              as="span"
-              className="text-primary inline-block"
-              typingSpeed={70}
-              deletingSpeed={40}
-              pauseDuration={2500}
-            />
+          <p className="inline-flex rounded-full border-2 border-navy bg-mint px-3 py-1 text-sm font-semibold text-mint-ink">Hands-on maker ecosystem</p>
+          <h1 className="mt-5 text-balance text-[40px] font-bold leading-[1.05] md:text-[64px]">
+            Don't just learn technology.{" "}
+            <TextType text={["Build it.", "Master AI.", "Innovate.", "Create."]} as="span"
+              className="inline-block rounded-2xl bg-turquoise px-2 text-navy" typingSpeed={70} deletingSpeed={40} pauseDuration={2500} />
           </h1>
-          <p className="mt-5 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
-            Learn robotics, AI, electronics, IoT, coding and emerging technologies through practical
-            courses, real-world projects and the hardware you need to build them.
+          <p className="mt-5 max-w-xl text-pretty text-lg text-body-slate dark:text-muted-foreground">
+            Learn robotics, AI, electronics, IoT, coding and emerging technologies through practical courses, real-world projects and the hardware you need to build them.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <SpecularButton
-              size="lg"
-              radius={14}
-              baseColor="var(--primary)"
-              lineColor="#60A5FA"
-              textColor="var(--primary-foreground, #ffffff)"
-              onClick={() => navigate({ to: "/explore" })}
-              className="font-semibold"
-            >
-              Start Learning
-              <ArrowRight className="inline-block size-4 ml-2" aria-hidden="true" />
-            </SpecularButton>
-            <Button asChild size="lg" variant="outline" className="min-h-12">
-              <Link to="/explore" search={{ category: "Robotics" }}>Explore Projects</Link>
-            </Button>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg"><Link to="/explore">Start learning <ArrowRight aria-hidden /></Link></Button>
+            <Button asChild size="lg" variant="secondary"><Link to="/explore">Explore projects</Link></Button>
           </div>
-
-          <ul className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
-            {strip.map((item, index) => (
-              <li key={item} className="flex items-center gap-3">
-                {index > 0 ? (
-                  <span className="text-border" aria-hidden="true">
-                    •
-                  </span>
-                ) : null}
-                {item}
-              </li>
-            ))}
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {strip.map((s) => <li key={s} className="rounded-full border-2 border-line px-3 py-1 text-sm font-semibold text-slate">{s}</li>)}
           </ul>
         </div>
-
-        <div className="group relative min-w-0">
-          <div
-            className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-primary/15 via-transparent to-build/15 blur-2xl"
-            aria-hidden="true"
-          />
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-card">
-            <img
-              src="/course-thumbnails/arduino-uno-q-spotted-in-the-wild-v0-badkp3lmibwf1.webp"
-              alt="Maker workspace with a wheeled robot, ESP32 on a breadboard, PCB, 3D printed parts and a laptop showing code"
-              width={1408}
-              height={1104}
-              fetchPriority="high"
-              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          </div>
-        </div>
+        <div className="rounded-[24px] border-2 border-navy bg-mint p-8 shadow-sticker dark:bg-card"><Robot /></div>
       </div>
     </section>
   );

@@ -18,27 +18,27 @@ export function StoreDemo() {
   return (
     <section
       id="store"
-      className="relative overflow-hidden py-20 sm:py-28 border-y border-border bg-card/30 scroll-mt-36"
+      className="scroll-mt-36 bg-cloud py-16 dark:bg-card md:py-24"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1296px] px-6">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
           <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border-2 border-navy bg-butter px-3 py-1 text-sm font-semibold text-butter-ink">
               <ShoppingBag className="h-3.5 w-3.5" />
-              Hands-On Kits & Gear
+              Hands-on kits and gear
             </p>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-              MakersFlow Maker <span className="text-primary">Store</span>
+            <h2 className="text-3xl font-bold sm:text-4xl">
+              MakersFlow maker store
             </h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">
+            <p className="mt-3 max-w-xl text-lg text-body-slate dark:text-muted-foreground">
               Hardware kits, illustrated workbooks, and gear curated to pair with our courses —
               built for hands-on learning.
             </p>
           </div>
 
-          <Button variant="outline" className="group min-h-11 font-semibold" asChild>
+          <Button variant="secondary" className="group" asChild>
             <Link to="/store" className="flex items-center gap-1.5">
-              Visit Full Store
+              Visit the store
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
@@ -49,7 +49,7 @@ export function StoreDemo() {
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[430px] animate-pulse rounded-2xl bg-card border border-border"
+                className="h-[430px] animate-pulse rounded-[20px] border-2 border-line bg-card"
               />
             ))}
           </div>
@@ -60,7 +60,7 @@ export function StoreDemo() {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card p-12 text-center">
+          <div className="sticker p-12 text-center">
             <p className="text-muted-foreground">
               No hardware kits currently in stock. Check back soon!
             </p>

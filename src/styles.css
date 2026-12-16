@@ -30,17 +30,6 @@ html {
   --radius-small: 8px;
   --radius-pill: 800px;
 
-  /* ── new: spacing scale ────────────────────────────────────────── */
-  --spacing-8: 8px;
-  --spacing-16: 16px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-48: 48px;
-  --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-120: 120px;
-  --spacing-160: 160px;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -348,4 +337,93 @@ html {
     border-color: color-mix(in oklab, var(--color-primary) 45%, var(--color-border));
     box-shadow: 0 20px 50px -30px color-mix(in oklab, var(--color-primary) 60%, transparent);
   }
+}
+
+/* ===== MakersFlow redesign tokens (design handoff, Dec 2026) ===== */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Inter", ui-sans-serif, sans-serif;
+  --color-navy: #0F172A;
+  --color-turquoise: #51E4DE;
+  --color-orange: #FF6B2C;
+  --color-sunshine: #FFC93C;
+  --color-teal: var(--mf-teal);
+  --color-sky: #2F6BFF;
+  --color-berry: #E8458B;
+  --color-leaf: #3FB950;
+  --color-cloud: var(--mf-cloud);
+  --color-line: var(--mf-line);
+  --color-slate: var(--mf-slate);
+  --color-body-slate: #33415A;
+  /* Tints switch to deep versions in dark mode (values in :root / .dark below) */
+  --color-mint: var(--mf-mint);     --color-mint-ink: var(--mf-mint-ink);
+  --color-peach: var(--mf-peach);   --color-peach-ink: var(--mf-peach-ink);
+  --color-butter: var(--mf-butter); --color-butter-ink: var(--mf-butter-ink);
+  --color-ice: var(--mf-ice);       --color-ice-ink: var(--mf-ice-ink);
+  --color-blush: var(--mf-blush);   --color-blush-ink: var(--mf-blush-ink);
+  --color-sprout: var(--mf-sprout); --color-sprout-ink: var(--mf-sprout-ink);
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --shadow-btn: 3px 3px 0 var(--mf-shadow);
+  --shadow-sticker: 4px 4px 0 var(--mf-shadow);
+  --shadow-sticker-lg: 6px 6px 0 var(--mf-shadow);
+}
+
+:root {
+  --mf-cloud: #F5F8FB; --mf-line: #E2E8F0; --mf-slate: #56657A; --mf-shadow: #0F172A;
+  --mf-teal: #0A7A76; --mf-focus: #C9F5F2;
+  --mf-mint: #E6FBFA;   --mf-mint-ink: #0A7A76;
+  --mf-peach: #FFEDE4;  --mf-peach-ink: #B8420F;
+  --mf-butter: #FFF4D6; --mf-butter-ink: #8A5A00;
+  --mf-ice: #EAF1FF;    --mf-ice-ink: #1D4ED8;
+  --mf-blush: #FDEAF3;  --mf-blush-ink: #B0306C;
+  --mf-sprout: #E8F5E9; --mf-sprout-ink: #2E7D32;
+  --background: #FFFFFF; --foreground: #0F172A;
+  --card: #FFFFFF; --card-foreground: #0F172A;
+  --popover: #FFFFFF; --popover-foreground: #0F172A;
+  --primary: #FF6B2C; --primary-foreground: #0F172A;
+  --primary-light: #FF8A57; --primary-dark: #E2541A;
+  --secondary: #FFFFFF; --secondary-foreground: #0F172A;
+  --muted: #F5F8FB; --muted-foreground: #56657A;
+  --accent: #51E4DE; --accent-foreground: #0F172A;
+  --destructive: #B8420F;
+  --border: #E2E8F0; --input: #E2E8F0; --ring: #0A7A76;
+  --radius: 0.75rem;
+}
+.dark {
+  --mf-cloud: #16223A; --mf-line: #26344F; --mf-slate: #9AA9BD; --mf-shadow: #51E4DE;
+  /* Dark mode (opt-in): deep tints with light text, turquoise links */
+  --mf-teal: #51E4DE; --mf-focus: #0E3B3D;
+  --mf-mint: #0E3B3D;   --mf-mint-ink: #51E4DE;
+  --mf-peach: #3D2216;  --mf-peach-ink: #FFB08A;
+  --mf-butter: #3D3214; --mf-butter-ink: #FFC93C;
+  --mf-ice: #1B2C57;    --mf-ice-ink: #8CB0FF;
+  --mf-blush: #3D1A2B;  --mf-blush-ink: #F59CC3;
+  --mf-sprout: #16331C; --mf-sprout-ink: #7DDC8A;
+  --background: #0D1626; --foreground: #EAF2FA;
+  --card: #16223A; --card-foreground: #EAF2FA;
+  --popover: #16223A; --popover-foreground: #EAF2FA;
+  --secondary: #16223A; --secondary-foreground: #EAF2FA;
+  --muted: #16223A; --muted-foreground: #9AA9BD;
+  --border: #26344F; --input: #26344F;
+}
+
+/* Dark mode: navy outlines would vanish on the navy page, so show them as
+   the dark line colour. Navy *text* (on orange / turquoise buttons) stays. */
+.dark .border-navy { border-color: var(--mf-line); }
+
+@utility sticker { border: 2px solid var(--mf-shadow); border-radius: 20px; box-shadow: 4px 4px 0 var(--mf-shadow); }
+@utility sticker-hover { transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--mf-shadow); } }
+@utility btn-press { transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+  &:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--mf-shadow); }
+  &:active { transform: translate(0, 0); box-shadow: 0 0 0 var(--mf-shadow); } }
+@utility focus-ring { &:focus-visible { outline: 3px solid var(--mf-teal); outline-offset: 3px; } }
+@utility input-ring { &:focus { border-color: var(--foreground); box-shadow: 0 0 0 4px var(--mf-focus); outline: none; } }
+
+@layer base {
+  h1, h2, h3, h4 { font-family: var(--font-display); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

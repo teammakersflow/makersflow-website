@@ -7,7 +7,7 @@ import { Hero } from "@/components/landing/Hero";
 import { Section, SectionHeading } from "@/components/landing/SectionHeading";
 import { TechnologyCard, type Technology } from "@/components/landing/TechnologyCard";
 import { LearningPathCard, type LearningPath } from "@/components/landing/LearningPathCard";
-import { CourseCard } from "@/components/landing/CourseCard";
+import { CourseCardGrid } from "@/components/explore/CourseCardGrid";
 import { ProjectCard } from "@/components/landing/ProjectCard";
 import { StepsProjectsSection } from "@/components/landing/StepsProjectsSection";
 import { StoreDemo } from "@/components/landing/StoreDemo";
@@ -199,7 +199,7 @@ const howItWorks = [
   {
     step: "Step 04",
     title: "Showcase & Compete",
-    description: "Publish your build, join challenges, and earn verified certificates.",
+    description: "Publish your build and join our challenges.",
   },
 ];
 
@@ -207,21 +207,21 @@ const communityProjects = [
   {
     slug: "autonomous-rover",
     title: "Autonomous Obstacle Avoiding Rover",
-    creator: "Kabir Sharma",
+    creator: "[Maker name]",
     technologies: ["Arduino", "Ultrasonic", "Robotics"],
     image: "/course-thumbnails/arduino-uno-q-spotted-in-the-wild-v0-badkp3lmibwf1.webp",
   },
   {
     slug: "smart-plant-monitor",
     title: "IoT Smart Agriculture Monitor",
-    creator: "Ananya Patel",
+    creator: "[Maker name]",
     technologies: ["ESP32", "Sensors", "IoT"],
     image: "/course-thumbnails/EC-IoT-Internet-of-Things-750.webp",
   },
   {
     slug: "gesture-control-arm",
     title: "AI Vision Gesture Arm",
-    creator: "Rohan & Team",
+    creator: "[Maker name]",
     technologies: ["Python", "OpenCV", "AI"],
     image: "/course-thumbnails/aiml003-1024x640.webp",
   },
@@ -245,13 +245,13 @@ const challenges: Challenge[] = [
 ];
 
 const hardwareLogos = [
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">ARDUINO</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">RASPBERRY PI</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">ESP32</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">PYTHON</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">ROS2</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">OPENCV</span> },
-  { node: <span className="font-display font-bold text-sm tracking-wider text-muted-foreground">TENSORFLOW</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">ARDUINO</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">RASPBERRY PI</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">ESP32</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">PYTHON</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">ROS2</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">OPENCV</span> },
+  { node: <span className="font-display font-bold text-sm tracking-wider text-navy">TENSORFLOW</span> },
 ];
 
 function LandingPage() {
@@ -286,11 +286,11 @@ function LandingPage() {
           category: c.category,
           level: c.level,
           price: c.price,
-          original_price: c.price ? Math.round(c.price * 1.25) : null,
+          original_price: null,
           is_free: c.is_free,
           thumbnail_url: c.thumbnail_url,
-          rating: 4.8,
-          total_reviews: 18,
+          rating: null,
+          total_reviews: null,
           instructor_name: null,
           gst_rate: c.gst_rate ?? 18,
         }));
@@ -310,7 +310,7 @@ function LandingPage() {
       <Hero />
 
       {/* Hardware Ecosystem Logo Loop Ticker */}
-      <section aria-label="Hardware Ecosystem Marquee" className="py-6 border-y border-border/40 bg-card/30 overflow-hidden">
+      <section aria-label="Hardware Ecosystem Marquee" className="overflow-hidden border-y-2 border-navy bg-turquoise py-5">
         <LogoLoop logos={hardwareLogos} direction="right" speed={50} gap={56} fadeOut pauseOnHover scaleOnHover />
       </section>
 
@@ -324,20 +324,20 @@ function LandingPage() {
           {pillars.map((pillar) => (
             <article
               key={pillar.title}
-              className="card-lift group rounded-2xl border border-border bg-card p-6"
+              className="sticker sticker-hover group p-6"
             >
-              <span className="grid size-12 place-items-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+              <span className="grid size-12 place-items-center rounded-2xl border-2 border-navy bg-mint text-mint-ink transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                 <pillar.icon className="size-6" aria-hidden="true" />
               </span>
               <h3 className="mt-5 font-display text-lg font-semibold">{pillar.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{pillar.copy}</p>
+              <p className="mt-2 text-sm text-body-slate dark:text-muted-foreground">{pillar.copy}</p>
             </article>
           ))}
         </div>
       </Section>
 
       {/* Technologies */}
-      <Section className="border-y border-border bg-card/30">
+      <Section className="bg-cloud dark:bg-card">
         <SectionHeading eyebrow="Technologies" title="Explore the World of Making" />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {technologies.map((technology) => (
@@ -357,12 +357,12 @@ function LandingPage() {
       </Section>
 
       {/* Featured Courses */}
-      <Section className="border-y border-border bg-card/30">
+      <Section className="bg-cloud dark:bg-card">
         <SectionHeading
           title="Learn Skills. Build Projects."
           subtitle="Short, practical courses designed around what you can actually build."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/explore">
                 All courses
                 <ArrowRight aria-hidden="true" />
@@ -371,9 +371,7 @@ function LandingPage() {
           }
         />
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featuredCourses.slice(0, 6).map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
+          {featuredCourses.slice(0, 6).map((course, i) => <CourseCardGrid key={course.id} c={course} index={i} />)}
         </div>
       </Section>
 
@@ -384,13 +382,13 @@ function LandingPage() {
       <StoreDemo />
 
       {/* Store Categories */}
-      <Section className="border-y border-border bg-card/30">
+      <Section className="bg-cloud dark:bg-card">
         <SectionHeading
           eyebrow="Store"
           title="Everything You Need to Build."
           subtitle="From your first circuit to your next robot, get the hardware and tools you need to turn ideas into reality."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/store">
                 Visit the store
                 <ArrowRight aria-hidden="true" />
@@ -403,13 +401,13 @@ function LandingPage() {
             <Link
               key={category.slug}
               to="/store"
-              className="card-lift group rounded-2xl border border-border bg-card p-6"
+              className="sticker sticker-hover group p-6"
             >
-              <span className="grid size-11 place-items-center rounded-xl bg-secondary text-build">
+              <span className="grid size-12 place-items-center rounded-2xl border-2 border-navy bg-butter text-butter-ink transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                 <Icon name={category.icon} className="size-5" />
               </span>
               <h3 className="mt-5 font-display text-lg font-semibold">{category.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{category.description}</p>
+              <p className="mt-2 text-sm text-body-slate dark:text-muted-foreground">{category.description}</p>
             </Link>
           ))}
         </div>
@@ -421,14 +419,14 @@ function LandingPage() {
       </Section>
 
       {/* How it Works */}
-      <Section className="border-y border-border bg-card/30">
+      <Section className="bg-cloud dark:bg-card">
         <SectionHeading eyebrow="How it works" title="From Idea to Innovation." />
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {howItWorks.map((item) => (
-            <li key={item.step} className="relative rounded-2xl border border-border bg-card p-6">
-              <span className="font-display text-sm font-bold text-primary">{item.step}</span>
+            <li key={item.step} className="sticker relative p-6">
+              <span className="inline-block rounded-full border-2 border-navy bg-sunshine px-3 py-0.5 font-display text-sm font-bold text-navy">{item.step}</span>
               <h3 className="mt-3 font-display text-lg font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+              <p className="mt-2 text-sm text-body-slate dark:text-muted-foreground">{item.description}</p>
             </li>
           ))}
         </ol>
@@ -449,7 +447,7 @@ function LandingPage() {
           title="Made by Makers."
           subtitle="See what other creators are building, share your projects and get inspired."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/community">
                 View Community
                 <ArrowRight aria-hidden="true" />
@@ -461,7 +459,7 @@ function LandingPage() {
           {communityProjects.map((item) => (
             <article
               key={item.slug}
-              className="card-lift overflow-hidden rounded-2xl border border-border bg-card"
+              className="sticker sticker-hover overflow-hidden"
             >
               <img
                 src={item.image}
@@ -473,12 +471,12 @@ function LandingPage() {
               />
               <div className="p-5">
                 <h3 className="font-display text-base font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-body-slate dark:text-muted-foreground">
                   Built by {item.creator} · {item.technologies.join(" · ")}
                 </p>
                 <Link
                   to="/community"
-                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary"
+                  className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-display text-sm font-semibold text-teal"
                 >
                   View Project
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -490,13 +488,13 @@ function LandingPage() {
       </Section>
 
       {/* Challenges */}
-      <Section className="border-y border-border bg-card/30">
+      <Section className="bg-cloud dark:bg-card">
         <SectionHeading
           eyebrow="Challenges"
           title="Build. Compete. Innovate."
           subtitle="Put your skills to the test through real-world challenges."
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="secondary">
               <Link to="/challenges/30-day">
                 Explore Challenges
                 <ArrowRight aria-hidden="true" />
@@ -514,11 +512,11 @@ function LandingPage() {
       {/* Schools & Educators */}
       <Section>
         <div className="grid gap-6 lg:grid-cols-2">
-          <article className="rounded-3xl border border-border bg-card p-8">
+          <article className="sticker p-8">
             <h2 className="text-balance font-display text-2xl font-bold sm:text-3xl">
               Bring MakersFlow to Your School.
             </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-body-slate dark:text-muted-foreground">
               Give students access to structured STEM learning, hands-on projects and emerging
               technologies — without having to build everything from scratch.
             </p>
@@ -529,21 +527,21 @@ function LandingPage() {
                   <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="min-h-11">
+              <Button asChild variant="secondary">
                 <Link to="/contact">Talk to Our Team</Link>
               </Button>
             </div>
           </article>
 
-          <article className="rounded-3xl border border-border bg-card p-8">
+          <article className="sticker p-8">
             <h2 className="text-balance font-display text-2xl font-bold sm:text-3xl">
               Teach. Inspire. Build.
             </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-body-slate dark:text-muted-foreground">
               Give your students the tools to learn technology by doing.
             </p>
             <div className="mt-6">
-              <Button asChild variant="outline" className="min-h-11">
+              <Button asChild variant="secondary">
                 <Link to="/contact" search={{ topic: "educator" }}>
                   Explore Educator Resources
                   <ArrowRight aria-hidden="true" />

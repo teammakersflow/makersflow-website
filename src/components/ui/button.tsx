@@ -5,29 +5,34 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-display font-semibold cursor-pointer transition-[transform,box-shadow,background-color] duration-150 ease-out focus-visible:outline-3 focus-visible:outline-teal focus-visible:outline-offset-3 disabled:pointer-events-none disabled:bg-cloud disabled:text-slate disabled:shadow-none disabled:border-line [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent/10 hover:text-foreground hover:border-accent/50",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-secondary/60 hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground shadow-[var(--shadow-glow-primary)] hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_color-mix(in_oklab,var(--primary)_60%,transparent)] active:translate-y-0",
-        accent:
-          "bg-accent text-accent-foreground shadow-[var(--shadow-glow-accent)] hover:-translate-y-0.5 hover:bg-accent/95",
-        glass:
-          "border border-border/40 bg-card/60 text-foreground backdrop-blur-md hover:bg-card/80 hover:border-border",
+        // Primary: Maker Orange, navy text, navy border + offset shadow
+        default: "bg-orange text-navy border-2 border-navy shadow-btn btn-press",
+        primary: "bg-orange text-navy border-2 border-navy shadow-btn btn-press",
+        hero: "bg-orange text-navy border-2 border-navy shadow-btn btn-press",
+        // Secondary: white with navy border, no shadow
+        secondary: "bg-card text-foreground border-2 border-navy dark:border-line hover:bg-cloud",
+        outline: "bg-card text-foreground border-2 border-navy dark:border-line hover:bg-cloud",
+        glass: "bg-card text-foreground border-2 border-navy dark:border-line hover:bg-cloud",
+        // Brand: turquoise, for CTAs on navy sections
+        brand: "bg-turquoise text-navy border-2 border-navy shadow-btn btn-press",
+        accent: "bg-turquoise text-navy border-2 border-navy shadow-btn btn-press",
+        // Text buttons
+        ghost: "text-foreground hover:bg-cloud",
+        text: "text-teal font-sans font-semibold hover:underline underline-offset-4",
+        link: "text-teal font-sans font-semibold underline-offset-4 hover:underline",
+        danger: "text-peach-ink font-sans font-semibold hover:underline underline-offset-4",
+        destructive: "text-peach-ink font-sans font-semibold hover:underline underline-offset-4",
       },
       size: {
-        default: "h-10 px-5 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-12 rounded-xl px-7 text-base",
-        xl: "h-14 rounded-2xl px-9 text-base",
-        icon: "h-10 w-10",
+        default: "min-h-11 px-6 text-base",
+        sm: "min-h-11 px-4 text-sm",
+        lg: "min-h-12 px-7 text-lg",
+        xl: "min-h-14 px-9 text-lg",
+        icon: "size-11",
       },
     },
     defaultVariants: {

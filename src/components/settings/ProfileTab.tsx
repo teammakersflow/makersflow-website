@@ -94,9 +94,9 @@ export function ProfileTab() {
         </CardHeader>
         <CardContent className="space-y-6">
           {/* Avatar Section */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 pb-6 border-b border-border">
+          <div className="flex flex-col sm:flex-row items-center gap-4 pb-6 border-b border-line">
             <div className="relative">
-              <div className="relative h-20 w-20 overflow-hidden rounded-full bg-gradient-to-br from-primary/20 to-accent/20 ring-4 ring-background shadow-md">
+              <div className="relative h-20 w-20 overflow-hidden rounded-full bg-mint ring-4 ring-background shadow-md">
                 {resolvedAvatarUrl ? (
                   <img
                     src={resolvedAvatarUrl}
@@ -104,19 +104,19 @@ export function ProfileTab() {
                     className="h-full w-full object-cover"
                   />
                 ) : initials ? (
-                  <div className="grid h-full w-full place-items-center font-display text-2xl font-bold text-primary">
+                  <div className="grid h-full w-full place-items-center font-display text-2xl font-bold text-teal">
                     {initials.toUpperCase()}
                   </div>
                 ) : (
-                  <div className="grid h-full w-full place-items-center text-muted-foreground">
-                    <UserIcon className="h-8 w-8" />
+                  <div className="grid h-full w-full place-items-center text-slate">
+                    <UserIcon className="h-[32px] w-[32px]" />
                   </div>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground shadow-md hover:bg-primary/90 transition-transform hover:scale-110 cursor-pointer"
+                className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-orange text-navy shadow-md hover:bg-orange/90 transition-transform hover:scale-110 cursor-pointer"
                 aria-label="Change profile photo"
               >
                 <Camera className="h-3.5 w-3.5" />
@@ -124,7 +124,7 @@ export function ProfileTab() {
             </div>
             <div className="flex-1 text-center sm:text-left">
               <h4 className="text-sm font-semibold text-foreground">Profile Avatar</h4>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-slate mt-0.5">
                 Upload a custom photo (JPEG, PNG, WEBP, GIF up to 5MB) or choose a character preset.
               </p>
               <Button
@@ -132,7 +132,7 @@ export function ProfileTab() {
                 variant="outline"
                 size="sm"
                 onClick={() => setPickerOpen(true)}
-                className="mt-2.5 h-8 gap-1.5 text-xs rounded-xl"
+                className="mt-2.5 h-[32px] gap-1.5 text-xs rounded-xl"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Change Avatar
@@ -170,12 +170,10 @@ export function ProfileTab() {
               value={formData.email}
               autoComplete="email"
               readOnly
-              className="bg-muted text-muted-foreground cursor-not-allowed"
+              className="bg-muted text-slate cursor-not-allowed"
               title="Email cannot be changed here"
             />
-            <p className="text-xs text-muted-foreground">
-              Email address is managed by your account settings
-            </p>
+            <p className="text-xs text-slate">Email address is managed by your account settings</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="phone">Phone</Label>
@@ -231,7 +229,7 @@ export function ProfileTab() {
           </div>
 
           {saved && (
-            <div className="rounded-lg bg-green-50 border border-green-100 px-4 py-2 text-sm text-green-700">
+            <div className="rounded-lg bg-green-50 border border-green-100 px-4 py-2 text-sm text-sprout-ink">
               ✓ Profile updated successfully
             </div>
           )}

@@ -75,8 +75,8 @@ export function GoogleButton({
         type: "standard",
         theme: "outline",
         size: "large",
-        shape: "rectangular",
-        width: 384,
+        shape: "pill",
+        width: Math.max(200, Math.min(400, Math.floor(container.offsetWidth || 384))),
         text: "continue_with",
       });
     }
@@ -100,7 +100,7 @@ export function GoogleButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white px-4 font-sans text-sm font-medium text-[#1F1F1F] shadow-sm transition-all hover:border-primary/40 hover:shadow-md disabled:opacity-60"
+      className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border-2 border-navy bg-white px-5 font-display text-base font-semibold text-navy transition-colors hover:bg-cloud focus-ring disabled:cursor-not-allowed disabled:opacity-60"
     >
       <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
         <path

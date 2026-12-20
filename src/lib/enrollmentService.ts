@@ -182,7 +182,7 @@ class EnrollmentService {
   }
 
   /**
-   * Enroll authenticated student in a free course (POST /courses/:id/enroll).
+   * Enroll authenticated student in a free course (POST /enrollments/free).
    */
   public async enrollInCourse(
     courseId: string | number,
@@ -218,19 +218,13 @@ class EnrollmentService {
     try {
       const targetCourseId = await courseService.resolveCourseId(courseIdStr);
 
-      let res: any;
-      try {
-        res = await apiClient.post<BackendEnrollment>(
-          "/enrollments/free",
-          { course_id: Number(targetCourseId) },
-        );
-      } catch (freeErr: any) {
-        // Fall back to /courses/:id/enroll if backend routes differ
-        res = await apiClient.post<BackendEnrollment>(
-          `/courses/${targetCourseId}/enroll`,
-          {},
-        );
-      }
+      // POST /enrollments/free is the backend's only free-enrolment route.
+      // No fallback: a second call to a route that doesn't exist would hide
+      // the real error (for example "already enrolled").
+      const res: any = await apiClient.post<BackendEnrollment>(
+        "/enrollments/free",
+        { course_id: Number(targetCourseId) },
+      );
 
       // Invalidate cache on successful enrollment
       this.invalidateCache();
@@ -244,7 +238,8 @@ class EnrollmentService {
       const msg = err?.response?.data?.message || err?.message || "Failed to enroll";
 
       // If backend reports already enrolled, treat as successful idempotent operation
-      if (typeof msg === "string" && msg.toLowerCase().includes("already enrolled")) {
+      const status = err?.response?.status ?? err?.status;
+      if (status === 409 || (typeof msg === "string" && msg.toLowerCase().includes("already enrolled"))) {
         this.invalidateCache();
         return { ok: true, message: "Already enrolled in this course" };
       }

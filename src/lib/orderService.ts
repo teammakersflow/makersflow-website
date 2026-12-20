@@ -108,50 +108,6 @@ export const orderService = {
   },
 
   /**
-   * @deprecated In Backend (6), order creation, inventory deduction, and invoice generation
-   * are handled atomically by the backend in POST /payments/verify.
-   * This method is retained only for backwards compatibility.
-   */
-  async checkoutOrder(dto: CheckoutOrderRequest): Promise<BackendOrder> {
-    try {
-      const payload: Record<string, any> = {
-        total_amount: dto.total_amount,
-        subtotal: dto.subtotal ?? dto.total_amount,
-        tax_amount: dto.tax_amount ?? 0,
-        discount_amount: dto.discount_amount ?? 0,
-        order_type: dto.order_type || "product",
-      };
-
-      if (dto.shipping_address) {
-        payload.shipping_address = dto.shipping_address;
-      }
-      if (dto.items) {
-        payload.items = dto.items;
-      }
-      if (dto.razorpay_order_id) {
-        payload.razorpay_order_id = dto.razorpay_order_id;
-      }
-      if (dto.razorpay_payment_id) {
-        payload.razorpay_payment_id = dto.razorpay_payment_id;
-      }
-      if (dto.promo_code) {
-        payload.promo_code = dto.promo_code;
-      }
-      if (dto.coupon_id) {
-        payload.coupon_id = dto.coupon_id;
-      }
-
-      const res = await apiClient.post<any>("/orders/checkout", payload);
-      const data = res?.data ?? res;
-      // Backend returns { success: true, message: '...', data: order } or the order directly
-      return (data?.data ?? data) as BackendOrder;
-    } catch (error) {
-      console.error("[OrderService] checkoutOrder error:", error);
-      throw error;
-    }
-  },
-
-  /**
    * Submits a refund request via POST /orders/:id/refund-request.
    * Backend verifies order ownership and updates order status to refund_requested.
    */
